@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
+import { iconOptions } from '@/fields/icon'
 import { slugField } from '@/fields/slug'
 import { revalidateNavigation } from '@/hooks/revalidateNavigation'
 import { label } from '@/lib/label'
@@ -72,18 +73,7 @@ export const TrustIcons: CollectionConfig = {
       type: 'select',
       defaultValue: 'check',
       label: label('Icône', 'Icon'),
-      options: [
-        { label: label('Coche', 'Check'), value: 'check' },
-        { label: label('Fiole', 'Flask'), value: 'flask' },
-        { label: label('Médecin', 'Doctor'), value: 'doctor' },
-        { label: label('Feuille', 'Leaf'), value: 'leaf' },
-        { label: label('Recyclage', 'Recycle'), value: 'recycle' },
-        { label: label('Cœur', 'Heart'), value: 'heart' },
-        { label: label('Goutte', 'Drop'), value: 'drop' },
-        { label: label('Soleil', 'Sun'), value: 'sun' },
-        { label: label('Livraison', 'Delivery'), value: 'truck' },
-        { label: label('Bouclier', 'Shield'), value: 'shield' },
-      ],
+      options: iconOptions,
       required: true,
     },
   ],

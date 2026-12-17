@@ -68,7 +68,7 @@ Discount %, average rating and review counts are calculated, never typed in.
 
 ## Pages
 
-- `/`: hero, best sellers, newsletter, social gallery
+- `/`: hero slider, sections chosen in /admin, newsletter, social gallery
 - `/shop`, `/category/[slug]`, `/brand/[slug]`, `/offers`: one shared listing layout
 - `/product/[slug]`: gallery, variants, reviews, related products, FAQ
 - `/cart`, `/checkout`, `/account`, `/wishlist`, `/search`, `/blog`, `/blog/[slug]`, `/about`
@@ -77,7 +77,7 @@ How the listing pages work (Phase 4):
 
 - `src/components/Listing` is the one shared page; a route only gives it a title and a scope (category, brand or on sale).
 - `src/lib/listing/filters.ts` holds the address words (`categorie`, `marque`, `besoin`, `peau`, `offre`, `tri`, `page`, `q`); `findProducts.ts` builds the database query.
-- Home texts and banner: `home` global. Shop and offers headings: `listings` global. Newsletter addresses: `subscribers` collection, admins only, filled by the form's server action.
+- Home page: `home` global. `slides` is the slider (a photo for computers and one for phones), `sections` are blocks the owner can add, remove and drag (`src/globals/Home/sections.ts`, drawn by `src/components/Home/Sections.tsx`). Ratings and reviews there are real and calculated. Shop and offers headings: `listings` global. Newsletter addresses: `subscribers` collection, admins only, filled by the form's server action.
 - Do not add `loading.tsx` to category or brand pages: unknown addresses would answer 200 instead of 404.
 - Scripts run outside Next cannot refresh the site's cache. Restart the dev server and delete `.next` after them.
 

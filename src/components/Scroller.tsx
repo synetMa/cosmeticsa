@@ -3,15 +3,22 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n'
+
 type Props = {
   children: React.ReactNode
   heading: React.ReactNode
-  next: string
-  previous: string
+  next?: string
+  previous?: string
 }
 
 /** A row that scrolls sideways, with arrows next to its heading when it does not fit. */
-export const Scroller: React.FC<Props> = ({ children, heading, next, previous }) => {
+export const Scroller: React.FC<Props> = ({
+  children,
+  heading,
+  next = t.product.relatedNext,
+  previous = t.product.relatedPrevious,
+}) => {
   const list = useRef<HTMLUListElement>(null)
   const [edges, setEdges] = useState({ end: true, start: true })
 
@@ -71,7 +78,7 @@ export const Scroller: React.FC<Props> = ({ children, heading, next, previous })
         )}
       </div>
       <ul
-        className="-mx-4 flex snap-x snap-proximity gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] motion-safe:scroll-smooth md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:scroll-px-0 lg:gap-6 lg:px-0"
+        className="relative -mx-4 flex snap-x snap-proximity gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] motion-safe:scroll-smooth md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:scroll-px-0 lg:gap-6 lg:px-0"
         onScroll={update}
         ref={list}
       >

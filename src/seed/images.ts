@@ -93,11 +93,15 @@ const branch = (x: number, y: number, angle: number, scale: number) => `
   </g>`
 
 /** Wide, dark banner: two plain bottles on the right, leaves behind them, space for text. */
-export const bannerImage = () =>
+export const bannerImage = (
+  wall: [string, string, string] = ['#2c312f', '#3c4441', '#1f2322'],
+  jar = '#574650',
+  dropper = '#41323a',
+) =>
   toWebp(`<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="900">
     <defs>${shade}
       <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2c312f"/><stop offset=".55" stop-color="#3c4441"/><stop offset="1" stop-color="#1f2322"/>
+        <stop offset="0" stop-color="${wall[0]}"/><stop offset=".55" stop-color="${wall[1]}"/><stop offset="1" stop-color="${wall[2]}"/>
       </linearGradient>
       <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
     </defs>
@@ -108,6 +112,22 @@ export const bannerImage = () =>
     <rect y="745" width="2400" height="155" fill="#181b1a" opacity=".75"/>
     ${branch(2440, 130, 168, 1.35)}${branch(2460, 420, 188, 1.25)}${branch(2080, -50, 118, 0.9)}${branch(2440, 660, 200, 1)}
     <ellipse cx="1700" cy="800" rx="210" ry="20" fill="#000" opacity=".45" filter="url(#blur)"/>
-    <g transform="translate(1300 45) scale(.85)">${packshot('dropper', '#41323a', '#211c20')}</g>
-    <g transform="translate(1105 300) scale(.55)">${packshot('jar', '#574650', '#2a2328')}</g>
+    <g transform="translate(1300 45) scale(.85)">${packshot('dropper', dropper, '#211c20')}</g>
+    <g transform="translate(1105 300) scale(.55)">${packshot('jar', jar, '#2a2328')}</g>
   </svg>`)
+
+export const offersBanner = () =>
+  bannerImage(['#4a2c38', '#643f4b', '#311c25'], '#d9b7a4', '#efe0d0')
+
+/** Three products side by side in front of a plain wall, with room around them for cropping. */
+export const giftImage = () =>
+  toWebp(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200">
+    <defs>${shade}</defs>
+    <rect width="1600" height="1200" fill="#efe6d3"/>
+    <rect y="850" width="1600" height="350" fill="#000" opacity=".07"/>
+    <g fill="#000" opacity=".14">
+      <ellipse cx="520" cy="908" rx="190" ry="18"/><ellipse cx="850" cy="908" rx="190" ry="18"/><ellipse cx="1150" cy="908" rx="190" ry="18"/>
+    </g>
+    <g transform="translate(130 205) scale(.8)">${packshot('spray', '#efd5d9', '#d8c08c')}</g>
+    <g transform="translate(435 120) scale(.9)">${packshot('dropper', '#c58f43', '#2d2730')}</g>
+    <g transform="translate(755 250) scale(.79)">${packshot('jar', '#d9d2e4', '#41324d')}</g></svg>`)

@@ -54,6 +54,13 @@
   --tracking-label: 0.08em;
 }
 
+/* Time left on a slide of the home page banner. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @layer utilities {
   .container {
     width: 100%;

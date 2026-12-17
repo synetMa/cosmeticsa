@@ -10,7 +10,8 @@ import { slugify } from '@/lib/slugify'
 import config from '@/payload.config'
 
 import * as data from './data'
-import { bannerImage, productImage, sceneImage } from './images'
+import { sampleHome } from './home'
+import { bannerImage, giftImage, offersBanner, productImage, sceneImage } from './images'
 
 const context = { disableRevalidate: true }
 
@@ -319,18 +320,11 @@ const run = async () => {
   await payload.updateGlobal({
     slug: 'home',
     context,
-    data: {
-      bestSellers: {
-        text: 'Texte d’exemple. Présentez ici votre sélection en une phrase.',
-        title: 'Meilleures ventes',
-      },
-      hero: {
-        eyebrow: 'Notre boutique',
-        image: await image('banniere-accueil', 'Flacons sur fond sombre', await bannerImage()),
-        text: 'Texte d’exemple. Présentez ici votre boutique en une ou deux phrases.',
-        title: 'Découvrez nos collections',
-      },
-    },
+    data: sampleHome({
+      gift: await image('idees-cadeaux', 'Trois produits côte à côte', await giftImage()),
+      offers: await image('banniere-offres', 'Flacons sur fond prune', await offersBanner()),
+      welcome: await image('banniere-accueil', 'Flacons sur fond sombre', await bannerImage()),
+    }),
   })
   await payload.updateGlobal({
     slug: 'listings',

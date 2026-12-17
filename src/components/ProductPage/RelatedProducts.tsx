@@ -5,10 +5,9 @@ import React from 'react'
 import type { Product } from '@/payload-types'
 
 import { ProductCard } from '@/components/ProductCard'
+import { Scroller } from '@/components/Scroller'
 import { t } from '@/i18n'
 import { getRelatedProducts } from '@/lib/product/getRelatedProducts'
-
-import { Scroller } from './Scroller'
 
 type Props = { payload: Payload; product: Product }
 
@@ -24,8 +23,6 @@ export const RelatedProducts: React.FC<Props> = async ({ payload, product }) => 
             {t.product.related}
           </h2>
         }
-        next={t.product.relatedNext}
-        previous={t.product.relatedPrevious}
       >
         {products.map((item) => (
           <li

@@ -366,7 +366,20 @@ export interface Badge {
 export interface TrustIcon {
   id: number;
   title: string;
-  icon: 'check' | 'flask' | 'doctor' | 'leaf' | 'recycle' | 'heart' | 'drop' | 'sun' | 'truck' | 'shield';
+  icon:
+    | 'check'
+    | 'flask'
+    | 'doctor'
+    | 'leaf'
+    | 'recycle'
+    | 'heart'
+    | 'drop'
+    | 'sun'
+    | 'truck'
+    | 'shield'
+    | 'cash'
+    | 'phone'
+    | 'gift';
   updatedAt: string;
   createdAt: string;
 }
@@ -2397,26 +2410,149 @@ export interface Delivery {
  */
 export interface Home {
   id: number;
-  hero?: {
-    eyebrow?: string | null;
-    title?: string | null;
-    text?: string | null;
-    /**
-     * Wide, fairly dark photo with the subject on the right: the text is white, on the left.
-     */
-    image?: (number | null) | Media;
-    buttonLabel?: string | null;
-    buttonUrl?: string | null;
-  };
+  slides?:
+    | {
+        /**
+         * Wide, fairly dark photo with the subject on the right: the text is white, on the left. Ideal: 2400 × 880.
+         */
+        image: number | Media;
+        /**
+         * Tall photo with the subject at the bottom: the text is at the top. Ideal: 1125 × 2000. Without it, the wide photo is cropped.
+         */
+        imageMobile?: (number | null) | Media;
+        title: string;
+        eyebrow?: string | null;
+        text?: string | null;
+        buttonLabel?: string | null;
+        buttonUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * Shows the products ticked as "Featured".
+   * How long each slide stays, in seconds. 0 to stop it moving by itself.
    */
-  bestSellers?: {
-    title?: string | null;
-    text?: string | null;
-  };
+  slideSeconds?: number | null;
+  /**
+   * Drag the sections to change their order. The newsletter and the gallery always come after them.
+   */
+  sections?:
+    | (HomeBenefits | HomeCategories | HomeProducts | HomeConcerns | HomeBanner | HomeReviews | HomeBrands | HomeFaq)[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBenefits".
+ */
+export interface HomeBenefits {
+  items: {
+    icon:
+      | 'check'
+      | 'flask'
+      | 'doctor'
+      | 'leaf'
+      | 'recycle'
+      | 'heart'
+      | 'drop'
+      | 'sun'
+      | 'truck'
+      | 'shield'
+      | 'cash'
+      | 'phone'
+      | 'gift';
+    title: string;
+    text?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeBenefits';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeCategories".
+ */
+export interface HomeCategories {
+  title: string;
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeCategories';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeProducts".
+ */
+export interface HomeProducts {
+  title: string;
+  text?: string | null;
+  source: 'featured' | 'newest' | 'sale';
+  layout: 'row' | 'grid';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeProducts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeConcerns".
+ */
+export interface HomeConcerns {
+  title: string;
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeConcerns';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBanner".
+ */
+export interface HomeBanner {
+  image: number | Media;
+  title: string;
+  text?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeReviews".
+ */
+export interface HomeReviews {
+  /**
+   * The rating and the reviews come from the approved reviews by themselves.
+   */
+  title: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeReviews';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBrands".
+ */
+export interface HomeBrands {
+  title: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeBrands';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeFaq".
+ */
+export interface HomeFaq {
+  /**
+   * Shows the questions ticked "Show on every product".
+   */
+  title: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeFaq';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2645,25 +2781,122 @@ export interface DeliverySelect<T extends boolean = true> {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
-  hero?:
+  slides?:
     | T
     | {
-        eyebrow?: T;
-        title?: T;
-        text?: T;
         image?: T;
+        imageMobile?: T;
+        title?: T;
+        eyebrow?: T;
+        text?: T;
         buttonLabel?: T;
         buttonUrl?: T;
+        id?: T;
       };
-  bestSellers?:
+  slideSeconds?: T;
+  sections?:
     | T
     | {
-        title?: T;
-        text?: T;
+        homeBenefits?: T | HomeBenefitsSelect<T>;
+        homeCategories?: T | HomeCategoriesSelect<T>;
+        homeProducts?: T | HomeProductsSelect<T>;
+        homeConcerns?: T | HomeConcernsSelect<T>;
+        homeBanner?: T | HomeBannerSelect<T>;
+        homeReviews?: T | HomeReviewsSelect<T>;
+        homeBrands?: T | HomeBrandsSelect<T>;
+        homeFaq?: T | HomeFaqSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBenefits_select".
+ */
+export interface HomeBenefitsSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeCategories_select".
+ */
+export interface HomeCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeProducts_select".
+ */
+export interface HomeProductsSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  source?: T;
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeConcerns_select".
+ */
+export interface HomeConcernsSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBanner_select".
+ */
+export interface HomeBannerSelect<T extends boolean = true> {
+  image?: T;
+  title?: T;
+  text?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeReviews_select".
+ */
+export interface HomeReviewsSelect<T extends boolean = true> {
+  title?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeBrands_select".
+ */
+export interface HomeBrandsSelect<T extends boolean = true> {
+  title?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeFaq_select".
+ */
+export interface HomeFaqSelect<T extends boolean = true> {
+  title?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -71,8 +71,12 @@ export const ProductCard: React.FC<Props> = ({
           </p>
         ) : null}
 
-        <div className="mt-1 flex flex-col justify-between gap-x-4 gap-y-1 lg:mt-2 lg:flex-row lg:items-baseline">
-          <h3 className="text-base leading-tight text-primary lg:text-[1.375rem]">
+        {/* A short name shares its line with the price; a long one takes the full width, above it. */}
+        <div className="mt-1 flex flex-col justify-between gap-x-4 gap-y-1 lg:mt-2 lg:flex-row lg:flex-wrap lg:items-baseline">
+          <h3
+            className="line-clamp-2 pb-0.5 text-base leading-tight text-primary lg:text-[1.375rem]"
+            title={title}
+          >
             <Link
               className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
               href={href}

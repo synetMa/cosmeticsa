@@ -25,6 +25,12 @@ const approved = (product: number): Where[] => [
   { status: { equals: 'approved' } },
 ]
 
+/** Reviews of products that visitors can still see. */
+const approvedInStore: Where[] = [
+  { status: { equals: 'approved' } },
+  { 'product._status': { equals: 'published' } },
+]
+
 type Args = {
   filters: ReviewFilters
   page?: number
@@ -97,17 +103,43 @@ export const findReviews = async ({
   }
 }
 
-/** Number of approved reviews for 5, 4, 3, 2 and 1 stars. */
-export const countRatings = async (payload: Payload, product: number) =>
+/** Number of approved reviews for 5, 4, 3, 2 and 1 stars, for one product or the whole store. */
+export const countRatings = async (payload: Payload, product?: number) =>
   Promise.all(
     [5, 4, 3, 2, 1].map(async (rating) => ({
       count: (
         await payload.count({
           collection: 'reviews',
           overrideAccess: false,
-          where: { and: [...approved(product), { rating: { equals: rating } }] },
+          where: {
+            and: [
+              ...(product ? approved(product) : approvedInStore),
+              { rating: { equals: rating } },
+            ],
+          },
         })
       ).totalDocs,
       rating,
     })),
   )
+
+/** The store's average rating, and the reviews other customers found most useful. */
+export const findStoreReviews = async (payload: Payload, limit = 8) => {
+  const [ratings, { docs }] = await Promise.all([
+    countRatings(payload),
+    payload.find({
+      collection: 'reviews',
+      depth: 2,
+      limit,
+      overrideAccess: false,
+      pagination: false,
+      populate: { products: { gallery: true, slug: true, title: true } },
+      sort: sorts.relevant,
+      where: { and: approvedInStore },
+    }),
+  ])
+  const count = ratings.reduce((sum, item) => sum + item.count, 0)
+  const stars = ratings.reduce((sum, item) => sum + item.count * item.rating, 0)
+
+  return { average: count ? Math.round((stars / count) * 10) / 10 : 0, count, reviews: docs }
+}

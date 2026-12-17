@@ -1,9 +1,11 @@
-import * as migration_20261217_113308_initial from './20261217_113308_initial'
-import * as migration_20261217_115231_store_identity from './20261217_115231_store_identity'
-import * as migration_20261217_120157_home_listings_subscribers from './20261217_120157_home_listings_subscribers'
-import * as migration_20261217_123433_delivery_note from './20261217_123433_delivery_note'
-import * as migration_20261217_135248_orders_delivery from './20261217_135248_orders_delivery'
-import * as migration_20261217_135253_remove_unused_order_fields from './20261217_135253_remove_unused_order_fields'
+import * as migration_20261217_113308_initial from './20261217_113308_initial';
+import * as migration_20261217_115231_store_identity from './20261217_115231_store_identity';
+import * as migration_20261217_120157_home_listings_subscribers from './20261217_120157_home_listings_subscribers';
+import * as migration_20261217_123433_delivery_note from './20261217_123433_delivery_note';
+import * as migration_20261217_135248_orders_delivery from './20261217_135248_orders_delivery';
+import * as migration_20261217_135253_remove_unused_order_fields from './20261217_135253_remove_unused_order_fields';
+import * as migration_20261217_142205_home_slider_sections from './20261217_142205_home_slider_sections';
+import * as migration_20261217_142219_remove_old_home_banner from './20261217_142219_remove_old_home_banner';
 
 export const migrations = [
   {
@@ -36,4 +38,14 @@ export const migrations = [
     down: migration_20261217_135253_remove_unused_order_fields.down,
     name: '20261217_135253_remove_unused_order_fields',
   },
-]
+  {
+    up: migration_20261217_142205_home_slider_sections.up,
+    down: migration_20261217_142205_home_slider_sections.down,
+    name: '20261217_142205_home_slider_sections',
+  },
+  {
+    up: migration_20261217_142219_remove_old_home_banner.up,
+    down: migration_20261217_142219_remove_old_home_banner.down,
+    name: '20261217_142219_remove_old_home_banner'
+  },
+];

@@ -8,12 +8,12 @@ import { getPayload } from 'payload'
 import React, { cache } from 'react'
 
 import { Disclosure } from '@/components/Disclosure'
+import { Faq } from '@/components/Faq'
 import { SocialGallery } from '@/components/Home/SocialGallery'
 import { Newsletter } from '@/components/Newsletter'
 import { BuyBox } from '@/components/ProductPage/BuyBox'
 import { Gallery } from '@/components/ProductPage/Gallery'
 import { OfferProvider } from '@/components/ProductPage/OfferProvider'
-import { ProductFaq } from '@/components/ProductPage/ProductFaq'
 import { RelatedProducts } from '@/components/ProductPage/RelatedProducts'
 import { TrustIcons } from '@/components/ProductPage/TrustIcons'
 import { Rating } from '@/components/Rating'
@@ -145,7 +145,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       <Reviews payload={payload} product={product} user={user} />
       <RelatedProducts payload={payload} product={product} />
-      <ProductFaq payload={payload} productID={product.id} />
+      <Faq payload={payload} productID={product.id} />
       <Newsletter />
       <SocialGallery />
     </>
