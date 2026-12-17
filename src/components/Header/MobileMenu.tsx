@@ -1,8 +1,11 @@
 'use client'
 
-import type { Header } from '@/payload-types'
+import { ChevronDown, MenuIcon } from 'lucide-react'
+import Link from 'next/link'
+import React, { useState } from 'react'
 
-import { CMSLink } from '@/components/Link'
+import type { NavItem } from '@/lib/navigation'
+
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -12,99 +15,117 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { t } from '@/i18n'
 import { useAuth } from '@/providers/Auth'
-import { MenuIcon } from 'lucide-react'
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import { cn } from '@/utilities/cn'
 
-interface Props {
-  menu: Header['navItems']
-}
-
-export function MobileMenu({ menu }: Props) {
+export const MobileMenu: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const { user } = useAuth()
-
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
-
-  const closeMobileMenu = () => setIsOpen(false)
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth > 768) {
-        setIsOpen(false)
-      }
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [isOpen])
-
-  useEffect(() => {
-    setIsOpen(false)
-  }, [pathname, searchParams])
+  const close = () => setIsOpen(false)
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
-      <SheetTrigger className="relative flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black transition-colors dark:border-neutral-700 dark:bg-black dark:text-white">
-        <MenuIcon className="h-4" />
+      <SheetTrigger asChild>
+        <Button
+          aria-label={t.header.openMenu}
+          className="lg:hidden"
+          size="icon"
+          type="button"
+          variant="icon"
+        >
+          <MenuIcon />
+        </Button>
       </SheetTrigger>
 
-      <SheetContent side="left" className="px-4">
-        <SheetHeader className="px-0 pt-4 pb-0">
-          <SheetTitle>My Store</SheetTitle>
-
-          <SheetDescription />
+      <SheetContent className="gap-0 overflow-y-auto lg:hidden">
+        <SheetHeader className="h-14 shrink-0 justify-center py-0">
+          <SheetTitle>{t.header.menu}</SheetTitle>
+          <SheetDescription className="sr-only">{t.header.navigation}</SheetDescription>
         </SheetHeader>
 
-        <div className="py-4">
-          {menu?.length ? (
-            <ul className="flex w-full flex-col">
-              {menu.map((item) => (
-                <li className="py-2" key={item.id}>
-                  <CMSLink {...item.link} appearance="link" />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        <nav aria-label={t.header.navigation} className="px-4">
+          <ul className="divide-y border-y">
+            {items.map((item) => (
+              <li key={item.id}>
+                {item.children.length ? (
+                  <details className="group">
+                    <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between uppercase tracking-label [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                      <ChevronDown
+                        className="size-5 transition-transform group-open:rotate-180"
+                        strokeWidth={1.5}
+                      />
+                    </summary>
+                    <ul className="pb-3">
+                      {[{ ...item, nested: false }, ...item.children].map((child, index) => (
+                        <li key={index}>
+                          <Link
+                            className={cn(
+                              'flex min-h-11 items-center ps-4',
+                              child.nested && 'ps-8 text-muted-foreground',
+                            )}
+                            href={child.href}
+                            onClick={close}
+                          >
+                            {index === 0 ? t.header.seeAll : child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <Link
+                    className="flex min-h-13 items-center uppercase tracking-label"
+                    href={item.href}
+                    onClick={close}
+                  >
+                    {item.label}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        {user ? (
-          <div className="mt-4">
-            <h2 className="text-xl mb-4">My account</h2>
-            <hr className="my-2" />
-            <ul className="flex flex-col gap-2">
-              <li>
-                <Link href="/orders">Orders</Link>
-              </li>
-              <li>
-                <Link href="/account/addresses">Addresses</Link>
-              </li>
-              <li>
-                <Link href="/account">Manage account</Link>
-              </li>
-              <li className="mt-6">
-                <Button asChild variant="outline">
-                  <Link href="/logout">Log out</Link>
-                </Button>
-              </li>
-            </ul>
-          </div>
-        ) : (
-          <div>
-            <h2 className="text-xl mb-4">My account</h2>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Button asChild className="w-full sm:flex-1" variant="outline">
-                <Link href="/login">Log in</Link>
+        <div className="flex flex-col gap-3 px-4 py-8">
+          <h2 className="text-xl">{t.account.title}</h2>
+          {user ? (
+            <>
+              <ul>
+                {[
+                  ['/orders', t.account.orders],
+                  ['/account/addresses', t.account.addresses],
+                  ['/account', t.account.manage],
+                ].map(([href, label]) => (
+                  <li key={href}>
+                    <Link className="flex min-h-11 items-center" href={href} onClick={close}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild variant="outline">
+                <Link href="/logout" onClick={close}>
+                  {t.account.logout}
+                </Link>
               </Button>
-              <span className="text-center text-sm text-muted-foreground sm:text-base">or</span>
-              <Button asChild className="w-full sm:flex-1">
-                <Link href="/create-account">Create an account</Link>
+            </>
+          ) : (
+            <>
+              <Button asChild>
+                <Link href="/login" onClick={close}>
+                  {t.account.login}
+                </Link>
               </Button>
-            </div>
-          </div>
-        )}
+              <Button asChild variant="outline">
+                <Link href="/create-account" onClick={close}>
+                  {t.account.create}
+                </Link>
+              </Button>
+            </>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   )

@@ -10,16 +10,31 @@ import {
   UnorderedListFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
+import { en } from '@payloadcms/translations/languages/en'
+import { fr } from '@payloadcms/translations/languages/fr'
 import path from 'path'
 import { buildConfig } from 'payload'
+import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Brands } from '@/collections/Brands'
 import { Categories } from '@/collections/Categories'
+import { Faqs } from '@/collections/Faqs'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
+import { Posts } from '@/collections/Posts'
+import { ReviewPhotos } from '@/collections/ReviewPhotos'
+import { Reviews } from '@/collections/Reviews'
+import { ReviewVotes } from '@/collections/ReviewVotes'
+import { Badges, Concerns, SkinTypes, TrustIcons } from '@/collections/taxonomies'
 import { Users } from '@/collections/Users'
+import { localization } from '@/config/locales'
+import { Announcement } from '@/globals/Announcement'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
+import { Newsletter } from '@/globals/Newsletter'
+import { Social } from '@/globals/Social'
+import { Store } from '@/globals/Store'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -27,21 +42,30 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
-    components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
-      beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeDashboard` statement on line 15.
-      beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
-    },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media],
+  collections: [
+    Categories,
+    Brands,
+    Concerns,
+    SkinTypes,
+    Badges,
+    TrustIcons,
+    Reviews,
+    ReviewVotes,
+    ReviewPhotos,
+    Pages,
+    Posts,
+    Faqs,
+    Media,
+    Users,
+  ],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // The database only changes through the files in src/migrations, here and on the server.
+    push: false,
   }),
   editor: lexicalEditor({
     features: () => {
@@ -80,14 +104,16 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer],
+  globals: [Store, Announcement, Header, Footer, Newsletter, Social],
+  i18n: {
+    fallbackLanguage: 'fr',
+    supportedLanguages: { en, fr },
+  },
+  localization,
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  // Sharp is now an optional dependency -
-  // if you want to resize images, crop, set focal point, etc.
-  // make sure to install it and pass it to the config.
-  // sharp,
+  sharp,
 })

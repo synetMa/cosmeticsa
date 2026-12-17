@@ -78,6 +78,7 @@ export default async function Order({ params, searchParams }: PageProps) {
         currency: true,
         items: true,
         customerEmail: true,
+        customerPhone: true,
         customer: true,
         status: true,
         createdAt: true,
@@ -205,7 +206,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     description: `Order details for order ${id}.`,
-    openGraph: mergeOpenGraph({
+    openGraph: await mergeOpenGraph({
       title: `Order ${id}`,
       url: `/orders/${id}`,
     }),

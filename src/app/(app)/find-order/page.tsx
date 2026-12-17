@@ -21,7 +21,7 @@ export default async function FindOrderPage() {
 
 export const metadata: Metadata = {
   description: 'Find your order using your email and order ID.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Find order',
     url: '/find-order',
   }),

@@ -61,7 +61,7 @@ export default async function Orders() {
 
 export const metadata: Metadata = {
   description: 'Your orders.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Orders',
     url: '/orders',
   }),

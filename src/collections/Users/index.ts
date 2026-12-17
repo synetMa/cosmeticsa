@@ -5,6 +5,8 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
+import { deleteRelated } from '@/hooks/deleteRelated'
+import { label } from '@/lib/label'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 
@@ -56,6 +58,14 @@ export const Users: CollectionConfig = {
       ],
     },
     {
+      name: 'wishlist',
+      type: 'relationship',
+      hasMany: true,
+      label: label('Favoris', 'Wishlist'),
+      maxDepth: 1,
+      relationTo: 'products',
+    },
+    {
       name: 'orders',
       type: 'join',
       collection: 'orders',
@@ -86,4 +96,7 @@ export const Users: CollectionConfig = {
       },
     },
   ],
+  hooks: {
+    beforeDelete: [deleteRelated(['review-votes'], 'customer')],
+  },
 }

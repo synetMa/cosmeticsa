@@ -61,7 +61,7 @@ export default async function AddressesPage() {
 
 export const metadata: Metadata = {
   description: 'Manage your addresses.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Addresses',
     url: '/account/addresses',
   }),

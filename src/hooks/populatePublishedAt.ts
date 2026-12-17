@@ -1,15 +1,7 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
-export const populatePublishedAt: CollectionBeforeChangeHook = ({ data, operation, req }) => {
-  if (operation === 'create' || operation === 'update') {
-    if (req.data && !req.data.publishedAt) {
-      const now = new Date()
-      return {
-        ...data,
-        publishedAt: now,
-      }
-    }
-  }
-
-  return data
-}
+/** Dates a post when it is first published, unless a date was chosen. */
+export const populatePublishedAt: CollectionBeforeChangeHook = ({ data }) =>
+  data._status === 'published' && !data.publishedAt
+    ? { ...data, publishedAt: new Date().toISOString() }
+    : data

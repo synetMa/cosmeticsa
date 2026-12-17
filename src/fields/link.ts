@@ -76,7 +76,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       },
       label: 'Document to link to',
       maxDepth: 1,
-      relationTo: ['pages'],
+      relationTo: ['pages', 'categories', 'brands', 'products', 'posts'],
       required: true,
     },
     {
@@ -110,6 +110,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             width: '50%',
           },
           label: 'Label',
+          localized: true,
           required: true,
         },
       ],

@@ -2,6 +2,7 @@
 
 import type { CartItem } from '@/components/Cart'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { t } from '@/i18n'
 import clsx from 'clsx'
 import { XIcon } from 'lucide-react'
 import React from 'react'
@@ -13,7 +14,7 @@ export function DeleteItemButton({ item }: { item: CartItem }) {
   return (
     <form>
       <button
-        aria-label="Remove cart item"
+        aria-label={t.cart.remove}
         className={clsx(
           'ease hover:cursor-pointer flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-500 transition-all duration-200',
           {

@@ -1,29 +1,35 @@
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { Plugin } from 'payload'
+import type { Field, Plugin } from 'payload'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
 
 import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 
-import { Page, Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ProductsCollection } from '@/collections/Products'
+import { translatableLabel, variantsCollectionOverride } from '@/collections/Products/variants'
+import { supportedCountries } from '@/config/countries'
+import { currenciesConfig } from '@/config/currencies'
+import { label } from '@/lib/label'
+import { type CollectionWithPage, collectionPaths, getDocumentPath } from '@/lib/paths'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
 
-const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
+const generateTitle: GenerateTitle = async ({ doc, req }) => {
+  const store = await req.payload.findGlobal({ slug: 'store', req })
+  return [doc?.title, store.name].filter(Boolean).join(' | ')
 }
 
-const generateURL: GenerateURL<Product | Page> = ({ doc }) => {
-  const url = getServerSideURL()
+const generateURL: GenerateURL = ({ collectionConfig, doc }) => {
+  const slug = collectionConfig?.slug
+  if (!slug || !(slug in collectionPaths)) return getServerSideURL()
 
-  return doc?.slug ? `${url}/${doc.slug}` : url
+  return `${getServerSideURL()}${getDocumentPath(slug as CollectionWithPage, doc?.slug)}`
 }
 
 export const plugins: Plugin[] = [
@@ -42,7 +48,7 @@ export const plugins: Plugin[] = [
         update: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: label('Contenu', 'Content'),
       },
     },
     formOverrides: {
@@ -53,7 +59,7 @@ export const plugins: Plugin[] = [
         create: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: label('Contenu', 'Content'),
       },
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
@@ -84,6 +90,19 @@ export const plugins: Plugin[] = [
       isAdmin,
       isDocumentOwner,
     },
+    addresses: {
+      // Only the saved address needs a phone here; checkout checks its own form.
+      addressesCollectionOverride: ({ defaultCollection }) => ({
+        ...defaultCollection,
+        fields: defaultCollection.fields.map((field): Field =>
+          'name' in field && field.type === 'text' && field.name === 'phone'
+            ? { ...field, required: true }
+            : field,
+        ),
+      }),
+      supportedCountries,
+    },
+    currencies: currenciesConfig,
     customers: {
       slug: 'users',
     },
@@ -92,6 +111,20 @@ export const plugins: Plugin[] = [
         ...defaultCollection,
         fields: [
           ...defaultCollection.fields,
+          {
+            name: 'customerPhone',
+            type: 'text',
+            admin: {
+              description: label(
+                'Pour confirmer la commande. Les clients sans compte ont toujours un téléphone.',
+                'To confirm the order. Customers without an account always give a phone number.',
+              ),
+              position: 'sidebar',
+            },
+            index: true,
+            label: label('Téléphone', 'Phone'),
+            required: true,
+          },
           {
             name: 'accessToken',
             type: 'text',
@@ -126,6 +159,11 @@ export const plugins: Plugin[] = [
     },
     products: {
       productsCollectionOverride: ProductsCollection,
+      variants: {
+        variantOptionsCollectionOverride: translatableLabel,
+        variantsCollectionOverride,
+        variantTypesCollectionOverride: translatableLabel,
+      },
     },
   }),
 ]

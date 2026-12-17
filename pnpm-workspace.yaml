@@ -1,0 +1,20 @@
+allowBuilds:
+  sharp: true
+  esbuild: true
+  '@vercel/git-hooks': false
+minimumReleaseAgeExclude:
+  - '@payloadcms/admin-bar@3.97.0'
+  - '@payloadcms/db-postgres@3.97.0'
+  - '@payloadcms/drizzle@3.97.0'
+  - '@payloadcms/email-nodemailer@3.97.0'
+  - '@payloadcms/graphql@3.97.0'
+  - '@payloadcms/live-preview-react@3.97.0'
+  - '@payloadcms/live-preview@3.97.0'
+  - '@payloadcms/next@3.97.0'
+  - '@payloadcms/plugin-ecommerce@3.97.0'
+  - '@payloadcms/plugin-form-builder@3.97.0'
+  - '@payloadcms/plugin-seo@3.97.0'
+  - '@payloadcms/richtext-lexical@3.97.0'
+  - '@payloadcms/translations@3.97.0'
+  - '@payloadcms/ui@3.97.0'
+  - payload@3.97.0

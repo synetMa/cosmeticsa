@@ -24,7 +24,7 @@ export default async function ConfirmOrderPage({
 
 export const metadata: Metadata = {
   description: 'Confirm order.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Confirming order',
     url: '/checkout/confirm-order',
   }),

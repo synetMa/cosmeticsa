@@ -15,7 +15,7 @@ export default async function ForgotPasswordPage() {
 
 export const metadata: Metadata = {
   description: 'Enter your email address to recover your password.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Forgot Password',
     url: '/forgot-password',
   }),

@@ -1,66 +1,49 @@
-import type { Page, Product } from '@/payload-types'
-
-import { Button, type ButtonProps } from '@/components/ui/button'
-import { cn } from '@/utilities/cn'
 import Link from 'next/link'
 import React from 'react'
 
-type CMSLinkType = {
+import { Button, type ButtonProps } from '@/components/ui/button'
+import { type CMSLinkData, getLinkHref } from '@/lib/links'
+import { cn } from '@/utilities/cn'
+
+type Props = {
   appearance?: 'inline' | ButtonProps['variant']
   children?: React.ReactNode
   className?: string
-  label?: string | null
-  newTab?: boolean | null
-  reference?: {
-    relationTo: 'pages' | 'posts'
-    value: Page | Product | string | number
-  } | null
   size?: ButtonProps['size'] | null
-  type?: 'custom' | 'reference' | null
-  url?: string | null
-}
+} & CMSLinkData
 
-export const CMSLink: React.FC<CMSLinkType> = (props) => {
-  const {
-    type,
-    appearance = 'inline',
-    children,
-    className,
-    label,
-    newTab,
-    reference,
-    size: sizeFromProps,
-    url,
-  } = props
-
-  const href =
-    type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
-
+export const CMSLink: React.FC<Props> = ({
+  appearance = 'inline',
+  children,
+  className,
+  size,
+  ...data
+}) => {
+  const href = getLinkHref(data)
   if (!href) return null
 
-  const size = appearance === 'link' ? 'clear' : sizeFromProps
-  const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
+  const link = (
+    <Link
+      className={cn(className)}
+      href={href}
+      {...(data.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+    >
+      {data.label}
+      {children}
+    </Link>
+  )
 
   /* Ensure we don't break any styles set by richText */
-  if (appearance === 'inline') {
-    return (
-      <Link className={cn(className)} href={href} {...newTabProps}>
-        {label && label}
-        {children && children}
-      </Link>
-    )
-  }
+  if (appearance === 'inline') return link
 
   return (
-    <Button asChild className={className} size={size} variant={appearance}>
-      <Link className={cn(className)} href={href} {...newTabProps}>
-        {label && label}
-        {children && children}
-      </Link>
+    <Button
+      asChild
+      className={className}
+      size={appearance === 'link' ? 'clear' : size}
+      variant={appearance}
+    >
+      {link}
     </Button>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { t } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import type { Product, Variant } from '@/payload-types'
 
@@ -45,7 +46,7 @@ export function AddToCart({ product }: Props) {
         product: product.id,
         variant: selectedVariant?.id ?? undefined,
       }).then(() => {
-        toast.success('Item added to cart.')
+        toast.success(t.cart.added)
       })
     },
     [addItem, product, selectedVariant],
@@ -96,7 +97,6 @@ export function AddToCart({ product }: Props) {
 
   return (
     <Button
-      aria-label="Add to cart"
       variant={'outline'}
       className={clsx({
         'hover:opacity-90': true,
@@ -105,7 +105,7 @@ export function AddToCart({ product }: Props) {
       onClick={addToCart}
       type="submit"
     >
-      Add To Cart
+      {t.cart.add}
     </Button>
   )
 }

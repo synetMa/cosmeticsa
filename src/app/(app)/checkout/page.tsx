@@ -41,7 +41,7 @@ export default function Checkout() {
 
 export const metadata: Metadata = {
   description: 'Checkout.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Checkout',
     url: '/checkout',
   }),

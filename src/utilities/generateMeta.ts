@@ -1,36 +1,27 @@
 import type { Metadata } from 'next'
 
-import type { Page, Product } from '../payload-types'
+import type { Page, Product } from '@/payload-types'
+
+import { getStore } from '@/lib/navigation'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
+import { getServerSideURL } from './getURL'
 
-export const generateMeta = async (args: { doc: Page | Product }): Promise<Metadata> => {
-  const { doc } = args || {}
-
-  const ogImage =
-    typeof doc?.meta?.image === 'object' &&
-    doc.meta.image !== null &&
-    'url' in doc.meta.image &&
-    `${process.env.NEXT_PUBLIC_SERVER_URL}${doc.meta.image.url}`
+export const generateMeta = async ({ doc }: { doc: null | Page | Product }): Promise<Metadata> => {
+  const image = doc?.meta?.image
+  const title = doc?.meta?.title || doc?.title || (await getStore()).name
+  const description = doc?.meta?.description || undefined
 
   return {
-    description: doc?.meta?.description,
-    openGraph: mergeOpenGraph({
-      ...(doc?.meta?.description
-        ? {
-            description: doc?.meta?.description,
-          }
-        : {}),
-      images: ogImage
-        ? [
-            {
-              url: ogImage,
-            },
-          ]
-        : undefined,
-      title: doc?.meta?.title || doc?.title || 'Payload Ecommerce Template',
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+    description,
+    openGraph: await mergeOpenGraph({
+      description,
+      images:
+        image && typeof image === 'object' && image.url
+          ? [{ url: `${getServerSideURL()}${image.url}` }]
+          : undefined,
+      title,
     }),
-    title: doc?.meta?.title || doc?.title || 'Payload Ecommerce Template',
+    title,
   }
 }

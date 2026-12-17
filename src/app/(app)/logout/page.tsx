@@ -15,7 +15,7 @@ export default async function Logout() {
 
 export const metadata: Metadata = {
   description: 'You have been logged out.',
-  openGraph: mergeOpenGraph({
+  openGraph: await mergeOpenGraph({
     title: 'Logout',
     url: '/logout',
   }),

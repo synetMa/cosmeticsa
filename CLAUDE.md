@@ -1,4 +1,126 @@
-# Claude Code
+# Cosmetics store
 
-This project uses the Payload CMS skill at `.claude/skills/payload/`.
-Start with `.claude/skills/payload/SKILL.md` for a quick reference, then see `.claude/skills/payload/reference/` for detailed docs.
+Online cosmetics store for Morocco, built with Next.js and Payload CMS in one project.
+
+## Store facts
+
+- Name: Cosmeticsa (no logo yet). It is set in /admin (Store); `SITE_NAME` in `.env` is only the starting value. Never invent a brand.
+- Market: Morocco. Currency: Moroccan dirham (MAD).
+- Language: French at launch. Arabic may come later, so:
+  - turn on Payload localization from the start, with `fr` only, and mark text fields `localized: true`;
+  - use logical CSS (`ms-`, `pe-`, `start-`, `text-start`), never left/right versions;
+  - keep interface text in one dictionary, not inside components.
+- Payment: cash on delivery only. No card payment, no Stripe.
+- Hosting: the owner's VPS.
+
+## Stack
+
+- Payload 3.97.0 and its ecommerce plugin, exact versions. The plugin is in beta: do not upgrade without asking. Do not use Payload 4.
+- Next.js App Router, TypeScript, Tailwind CSS, PostgreSQL 15, pnpm.
+- Node 24.24.0, downloaded by pnpm for this project (`devEngines` in `package.json`).
+- Started from the official Payload ecommerce template. Keep its cart, orders, accounts and checkout logic; replace its storefront design.
+- Payload help: `.claude/skills/payload/SKILL.md`, then its `reference/` folder.
+
+## Commands
+
+- `docker compose up -d` starts the database (port 5433, this computer only)
+- `pnpm dev` runs the site at http://localhost:3000 and the admin at /admin
+- `pnpm build` makes a production build
+- `pnpm exec tsc --noEmit` checks types
+- `pnpm exec eslint .` checks code style. Template files still have old errors; new code must have none.
+- `pnpm test:int` tests access rules and calculations on a separate database, `cosmetics_test`
+- After any schema change: `pnpm generate:types`, `pnpm payload migrate:create <name>`, `pnpm payload migrate`. Automatic schema push is off.
+- `pnpm seed` adds sample content to an empty store. It never overwrites and creates no users.
+- `pnpm generate:importmap` after adding an admin component
+
+Other containers on this computer belong to other projects. Never stop, change or remove them.
+
+## Secrets
+
+Secrets live in `.env`, which git ignores. Document new variables in `.env.example` without real values.
+
+## Data model
+
+Everything below is editable in /admin, never hardcoded.
+
+- Products: title, slug, brand, categories, concerns, skin types, gallery, short description, price, compare-at price, size variants (own price, stock, SKU), badge, trust icons, Detail / Benefits / How to use / Ingredients, related products, SEO
+- Categories: name, slug, image, description, parent category, SEO
+- Brands: name, slug, logo, description, SEO
+- Concerns, Skin types: used as filters
+- Reviews: product, customer, rating, text, photos, verified buyer, helpful votes, approval status
+- FAQs, Blog posts, Pages
+- Globals: announcement bar, header menu, footer, newsletter, social links
+
+Discount %, average rating and review counts are calculated, never typed in.
+
+## Access rules
+
+- Visitors see only published products and approved reviews.
+- Customers see only their own orders, addresses and wishlist.
+- Only admins edit the catalog and approve reviews.
+- "Verified buyer" is set from real orders, never by the customer.
+- Prices, stock and totals are always checked on the server.
+- Payload's Local API skips access control unless `overrideAccess: false` is passed. Pass it whenever acting for a visitor or customer.
+
+- Any new collection with versions needs `readVersions: adminOnly`; without it every signed-in customer can read drafts.
+- The first account created in /admin becomes the admin.
+
+## Notes for Phase 6 (found in the ecommerce plugin's source)
+
+- It does not check the stock of sizes when an order starts. Our cash on delivery adapter must.
+- It requires an email from guests. Phone is required and email optional here, so this needs a workaround.
+- It lowers stock without running hooks: recalculate product stats, and sync the latest version so a later save does not restore old stock.
+- Orders store no copy of the product name and price, and have no delivery fee.
+- Remove the Stripe adapter, its packages and its variables.
+
+## Pages
+
+- `/`: hero, best sellers, newsletter, social gallery
+- `/shop`, `/category/[slug]`, `/brand/[slug]`, `/offers`: one shared listing layout
+- `/product/[slug]`: gallery, variants, reviews, related products, FAQ
+- `/cart`, `/checkout`, `/account`, `/wishlist`, `/search`, `/blog`, `/blog/[slug]`, `/about`
+
+## Behaviour
+
+- Filters: category, brand, concern, skin type, special offers. They combine, live in the URL, run on the server and show a live result count.
+- Sort: featured, newest, price, rating.
+- Changing size updates price, stock and SKU.
+- An edit in /admin appears on the site without a redeploy.
+- Design the empty, loading, error and out-of-stock states too.
+
+## Design
+
+Reference images are in `docs/design`, on the owner's computer only (git ignores them; the GitHub repository is public). They override any skill's own style advice. They are for local reference: do not publish them, or copy the mockup's name, brands or photos. Use neutral placeholders.
+
+- Colours measured from the images: purple `#41334E`, light green `#E8F0CE`, star green `#BACF7A`, image background `#F6F9F6`. They are tokens in `src/app/(app)/globals.css`: use `bg-primary`, `bg-highlight`, `text-star`, `bg-surface`.
+- Fonts matched to the images by measurement: Prata with -0.024em spacing for headings, Figtree for text. The owner asked for these exact fonts.
+- One light theme, no dark mode.
+- Interface text goes in `src/i18n/fr.ts`; store name and logo come from the Store global.
+- Pill buttons and badges, thin dividers, generous white space.
+- Product card: green background and Add to Cart on hover on desktop; button always visible on mobile.
+- 4 columns on desktop, 3 with filters open, 2 on mobile.
+- Check layouts at 1440px and 390px.
+
+## Phases
+
+Stop after each phase, show the result and wait for the owner's OK.
+
+1. Install, site and /admin running locally, this file
+2. Collections, globals, access rules, seed data (12 products, 5 categories, 4 brands)
+3. Design tokens, header, footer, product card
+4. Home and listing pages with filters
+5. Product page with variants and reviews
+6. Cart, checkout, accounts, wishlist
+7. Search, blog, about, SEO, performance, accessibility, deployment
+
+## Done means
+
+- Adding a brand, category or product in /admin creates its page and filter option with no code change.
+- Layout matches the reference images at 1440px and 390px.
+- A test order works from product page to confirmation and shows in /admin.
+- No TypeScript errors; the production build passes.
+
+## Working rules
+
+- Ask before any decision that is expensive to change later.
+- At the end of each phase, report what works, what was tested and what is missing. Do not say something works unless you ran it.
