@@ -315,11 +315,11 @@ describe('customers', () => {
     payload.create({
       collection: 'orders',
       data: {
-        amount: 10000,
-        currency: 'MAD',
         customer,
+        customerName: 'Test',
         customerPhone: '0600000000',
         items: [{ product: ids.published, quantity: 1 }],
+        shippingAddress: { addressLine1: '1 rue du Test, Rabat' },
         status,
       } as never,
     })
@@ -342,7 +342,12 @@ describe('customers', () => {
   it('see only their own addresses, saved under their own name', async () => {
     const { body, status } = await api('POST', '/addresses', {
       as: 'yasmine',
-      body: { city: 'Rabat', country: 'MA', customer: ids.salma, phone: '0600000000' },
+      body: {
+        name: 'Yasmine',
+        addressLine1: '1 rue du Test, Rabat',
+        customer: ids.salma,
+        phone: '+212 6 00 00 00 00',
+      },
     })
     expect(status).toBe(201)
     expect((await api('GET', '/addresses', { as: 'salma' })).body.docs).toEqual([])

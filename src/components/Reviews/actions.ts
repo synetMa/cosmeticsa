@@ -1,18 +1,9 @@
 'use server'
 
-import configPromise from '@payload-config'
-import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-
 import { cleanReviewFilters, type ReviewPage } from '@/lib/reviews/filters'
 import { findReviews } from '@/lib/reviews/findReviews'
 import { createReview, type ReviewResult, voteReview } from '@/lib/reviews/writeReview'
-
-const getSession = async () => {
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers: await headers() })
-  return { payload, user }
-}
+import { getSession } from '@/lib/session'
 
 const isID = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0
 

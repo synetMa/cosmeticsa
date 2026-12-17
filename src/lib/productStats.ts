@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { PayloadRequest } from 'payload'
 
 type ID = number | string
 
@@ -99,29 +99,32 @@ export const saveProductStats = async (
     returning: false,
   })
 
-  const { docs } = await payload.db.findVersions<Record<string, unknown>>({
-    collection: 'products',
+  await saveToLatestVersion('products', productID, stats, req)
+}
+
+/** Keeps the version open in the admin in step, so saving it later does not restore old values. */
+export const saveToLatestVersion = async (
+  collection: 'products' | 'variants',
+  id: ID,
+  data: Record<string, unknown>,
+  req: PayloadRequest,
+): Promise<void> => {
+  const { db } = req.payload
+  const { docs } = await db.findVersions<Record<string, unknown>>({
+    collection,
     limit: 1,
     pagination: false,
     req,
     sort: '-updatedAt',
-    where: { and: [{ parent: { equals: productID } }, { latest: { equals: true } }] },
+    where: { and: [{ parent: { equals: id } }, { latest: { equals: true } }] },
   })
+  if (!docs[0]) return
 
-  if (docs[0]) await updateVersionStats(payload, docs[0].id, stats, req)
-}
-
-const updateVersionStats = async (
-  payload: Payload,
-  versionID: ID,
-  stats: Partial<PriceStats & RatingStats>,
-  req: PayloadRequest,
-) => {
-  await payload.db.updateVersion({
-    id: versionID,
-    collection: 'products',
+  await db.updateVersion({
+    id: docs[0].id,
+    collection,
     req,
     returning: false,
-    versionData: { version: stats } as never,
+    versionData: { version: data } as never,
   })
 }

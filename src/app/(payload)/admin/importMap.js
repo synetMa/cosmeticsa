@@ -23,6 +23,7 @@ import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/compo
 import { PriceField as PriceField_9fbb07b2225a3c78e2cc8cafd6034e19 } from '@/components/admin/PriceField'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
+import { OrderItemLabel as OrderItemLabel_7acf055c6ba164a0d9afd88addcb02e1 } from '@/components/admin/OrderItemLabel'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -52,5 +53,6 @@ export const importMap = {
   "@/components/admin/PriceField#PriceField": PriceField_9fbb07b2225a3c78e2cc8cafd6034e19,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
+  "@/components/admin/OrderItemLabel#OrderItemLabel": OrderItemLabel_7acf055c6ba164a0d9afd88addcb02e1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

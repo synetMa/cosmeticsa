@@ -279,11 +279,11 @@ describe('reviews on the page', () => {
     const order = await payload.create({
       collection: 'orders',
       data: {
-        amount: 10000,
-        currency: 'MAD',
         customer: users.salma.id,
+        customerName: 'Salma Bennani',
         customerPhone: '0600000000',
         items: [{ product: ids.simple, quantity: 1 }],
+        shippingAddress: { addressLine1: '1 rue du Test, Rabat' },
         status: 'processing',
       },
     })

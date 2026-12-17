@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 
 import type { NavItem } from '@/lib/navigation'
 
+import { LogoutButton } from '@/components/Account/LogoutButton'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -95,6 +96,7 @@ export const MobileMenu: React.FC<{ items: NavItem[] }> = ({ items }) => {
               <ul>
                 {[
                   ['/orders', t.account.orders],
+                  ['/wishlist', t.wishlist.title],
                   ['/account/addresses', t.account.addresses],
                   ['/account', t.account.manage],
                 ].map(([href, label]) => (
@@ -105,11 +107,7 @@ export const MobileMenu: React.FC<{ items: NavItem[] }> = ({ items }) => {
                   </li>
                 ))}
               </ul>
-              <Button asChild variant="outline">
-                <Link href="/logout" onClick={close}>
-                  {t.account.logout}
-                </Link>
-              </Button>
+              <LogoutButton />
             </>
           ) : (
             <>
@@ -123,6 +121,13 @@ export const MobileMenu: React.FC<{ items: NavItem[] }> = ({ items }) => {
                   {t.account.create}
                 </Link>
               </Button>
+              <Link
+                className="flex min-h-11 items-center underline underline-offset-4"
+                href="/wishlist"
+                onClick={close}
+              >
+                {t.wishlist.title}
+              </Link>
             </>
           )}
         </div>

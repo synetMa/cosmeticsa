@@ -1,23 +1,23 @@
-import type { Metadata } from 'next'
-
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import React from 'react'
 
-import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
+import { ForgotPasswordForm } from '@/components/Account/PasswordForms'
+import { SignInShell } from '@/components/Account/Shells'
+import { t } from '@/i18n'
+import { privatePage } from '@/lib/pageMetadata'
+import { canSendEmail } from '@/utilities/email'
 
-export default async function ForgotPasswordPage() {
-  return (
-    <div className="container py-16">
+// The mail server is set on the server after the site is built.
+export const dynamic = 'force-dynamic'
+export const generateMetadata = privatePage(t.account.forgotTitle)
+
+export default function ForgotPasswordPage() {
+  return canSendEmail() ? (
+    <SignInShell text={t.account.forgotIntro} title={t.account.forgotTitle}>
       <ForgotPasswordForm />
-    </div>
+    </SignInShell>
+  ) : (
+    <SignInShell title={t.account.forgotTitle}>
+      <p>{t.account.forgotUnavailable}</p>
+    </SignInShell>
   )
-}
-
-export const metadata: Metadata = {
-  description: 'Enter your email address to recover your password.',
-  openGraph: await mergeOpenGraph({
-    title: 'Forgot Password',
-    url: '/forgot-password',
-  }),
-  title: 'Forgot Password',
 }

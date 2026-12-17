@@ -259,6 +259,12 @@ const run = async () => {
     data: { deliveryNote: 'Texte d’exemple : indiquez ici vos délais de livraison.' },
   })
   await payload.updateGlobal({
+    slug: 'delivery',
+    context,
+    // Sample prices, to change in the admin.
+    data: { fee: 3500, freeFrom: 40000 },
+  })
+  await payload.updateGlobal({
     slug: 'announcement',
     context,
     data: { enabled: true, text: 'Paiement à la livraison' },

@@ -2,10 +2,12 @@ import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { publicAccess } from '@/access/publicAccess'
+import { signUpOnceOpen } from '@/access/signUpOnceOpen'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
 import { deleteRelated } from '@/hooks/deleteRelated'
+import { t } from '@/i18n'
+import { passwordEmail } from '@/lib/account/passwordEmail'
 import { label } from '@/lib/label'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
@@ -14,7 +16,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   access: {
     admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
+    create: signUpOnceOpen,
     delete: adminOnly,
     read: adminOrSelf,
     unlock: adminOnly,
@@ -26,6 +28,10 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
   },
   auth: {
+    forgotPassword: {
+      generateEmailHTML: (args) => passwordEmail(args?.token ?? ''),
+      generateEmailSubject: () => t.emails.password.subject,
+    },
     tokenExpiration: 1209600,
   },
   fields: [

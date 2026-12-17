@@ -6,6 +6,7 @@ import React, { useId, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { FavoriteButton } from '@/components/Wishlist/FavoriteButton'
 import { t } from '@/i18n'
 import { formatPrice } from '@/lib/price'
 import { type OptionGroup, pickOffer } from '@/lib/product/offers'
@@ -159,6 +160,7 @@ export const BuyBox: React.FC<Props> = ({ children, deliveryNote, groups, produc
         >
           {stock ? t.cart.add : t.product.outOfStock}
         </Button>
+        <FavoriteButton productID={productID} />
       </div>
 
       <p className="mt-3 text-center text-sm font-medium empty:hidden" role="status">

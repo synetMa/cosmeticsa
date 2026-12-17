@@ -27,7 +27,7 @@ Online cosmetics store for Morocco, built with Next.js and Payload CMS in one pr
 - `pnpm dev` runs the site at http://localhost:3000 and the admin at /admin
 - `pnpm build` makes a production build
 - `pnpm exec tsc --noEmit` checks types
-- `pnpm exec eslint .` checks code style. Template files still have old errors; new code must have none.
+- `pnpm exec eslint .` checks code style. One template file (`ui/carousel.tsx`) still has an old error; new code must have none.
 - `pnpm test:int` tests access rules and calculations on a separate database, `cosmetics_test`
 - After any schema change: `pnpm generate:types`, `pnpm payload migrate:create <name>`, `pnpm payload migrate`. Automatic schema push is off.
 - `pnpm seed` adds sample content to an empty store. It never overwrites and creates no users.
@@ -49,7 +49,8 @@ Everything below is editable in /admin, never hardcoded.
 - Concerns, Skin types: used as filters
 - Reviews: product, customer, rating, text, photos, verified buyer, helpful votes, approval status
 - FAQs, Blog posts, Pages
-- Globals: announcement bar, header menu, footer, newsletter, social links
+- Orders, customers' saved addresses
+- Globals: delivery (fee, free delivery amount, email for new orders), announcement bar, header menu, footer, newsletter, social links
 
 Discount %, average rating and review counts are calculated, never typed in.
 
@@ -63,15 +64,7 @@ Discount %, average rating and review counts are calculated, never typed in.
 - Payload's Local API skips access control unless `overrideAccess: false` is passed. Pass it whenever acting for a visitor or customer.
 
 - Any new collection with versions needs `readVersions: adminOnly`; without it every signed-in customer can read drafts.
-- The first account created in /admin becomes the admin.
-
-## Notes for Phase 6 (found in the ecommerce plugin's source)
-
-- It does not check the stock of sizes when an order starts. Our cash on delivery adapter must.
-- It requires an email from guests. Phone is required and email optional here, so this needs a workaround.
-- It lowers stock without running hooks: recalculate product stats, and sync the latest version so a later save does not restore old stock.
-- Orders store no copy of the product name and price, and have no delivery fee.
-- Remove the Stripe adapter, its packages and its variables.
+- The first account created in /admin becomes the admin. Sign-up on the site stays closed until it exists, so no visitor can take it.
 
 ## Pages
 
@@ -95,8 +88,18 @@ How the product page works (Phase 5):
 - `src/lib/reviews` finds, saves and votes on reviews; `src/components/Reviews/actions.ts` is what the browser calls. Writing and voting need an account.
 - `src/hooks/syncVerifiedReviews.ts` updates "Achat vérifié" when an order becomes completed, changes or is deleted.
 - The browser makes review photos smaller before sending them (limit in `next.config.ts`: 6 MB per request; the web server in front must allow it too).
-- The wishlist heart from the design is not on the page yet: it comes with the wishlist in Phase 6.
 - Do not name a new folder like an old one with different capitals: Windows treats them as the same.
+
+How ordering and accounts work (Phase 6):
+
+- The order form asks only for phone, name, address and an optional email. The owner decided this: do not add fields without asking. So there is one delivery fee for all Morocco.
+- `src/lib/orders/placeOrder.ts` is the only way to order. It replaces the plugin's payment step (which needs an email, ignores the stock of sizes and keeps no copy of prices). It reads the catalog as a visitor, compares the total the customer saw with the real one, allows one order per cart and five orders per phone per hour.
+- `src/collections/Orders/hooks.ts` copies product names and prices into the order and computes its total. `src/lib/stock.ts` takes items out of stock when an order is saved, and puts them back when it is cancelled or refunded. Deleting an order does not: cancel it first.
+- Keep `FOR NO KEY UPDATE` in `stock.ts`: a full lock makes simultaneous orders block each other.
+- A guest opens an order with its private link (`?token=`). A customer sees only their own.
+- Accounts: `src/components/Account` (forms and server actions), `requireUser` for pages that need sign-in. Never use `window` redirects to an address that did not pass `getSafeRedirect`.
+- Wishlist: a cookie (`favoris`) for visitors, `users.wishlist` for customers. They merge at sign-in, like the carts.
+- Emails (order confirmation, new order, forgotten password) are only sent when `SMTP_HOST` is set. Without it, "forgot password" says it is not available.
 
 ## Behaviour
 

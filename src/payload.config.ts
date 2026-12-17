@@ -31,6 +31,7 @@ import { Users } from '@/collections/Users'
 import { localization } from '@/config/locales'
 import { Subscribers } from '@/collections/Subscribers'
 import { Announcement } from '@/globals/Announcement'
+import { Delivery } from '@/globals/Delivery'
 import { Footer } from '@/globals/Footer'
 import { Home } from '@/globals/Home'
 import { Listings } from '@/globals/Listings'
@@ -38,6 +39,7 @@ import { Header } from '@/globals/Header'
 import { Newsletter } from '@/globals/Newsletter'
 import { Social } from '@/globals/Social'
 import { Store } from '@/globals/Store'
+import { getEmailAdapter } from '@/utilities/email'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -106,9 +108,9 @@ export default buildConfig({
       ]
     },
   }),
-  //email: nodemailerAdapter(),
+  email: getEmailAdapter(),
   endpoints: [],
-  globals: [Store, Home, Listings, Announcement, Header, Footer, Newsletter, Social],
+  globals: [Store, Delivery, Home, Listings, Announcement, Header, Footer, Newsletter, Social],
   i18n: {
     fallbackLanguage: 'fr',
     supportedLanguages: { en, fr },

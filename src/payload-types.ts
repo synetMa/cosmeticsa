@@ -7,10 +7,12 @@
  */
 
 /**
+ * Cancelling an order, or marking it as returned, puts its items back in stock.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "OrderStatus".
  */
-export type OrderStatus = ('processing' | 'completed' | 'cancelled' | 'refunded') | null;
+export type OrderStatus = 'processing' | 'confirmed' | 'shipped' | 'completed' | 'cancelled' | 'refunded';
 /**
  * Supported timezones in IANA format.
  *
@@ -152,6 +154,7 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | 'fr' | 'fr'[];
   globals: {
     store: Store;
+    delivery: Delivery;
     home: Home;
     listings: Listing;
     announcement: Announcement;
@@ -162,6 +165,7 @@ export interface Config {
   };
   globalsSelect: {
     store: StoreSelect<false> | StoreSelect<true>;
+    delivery: DeliverySelect<false> | DeliverySelect<true>;
     home: HomeSelect<false> | HomeSelect<true>;
     listings: ListingsSelect<false> | ListingsSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
@@ -662,32 +666,30 @@ export interface Order {
         product?: (number | null) | Product;
         variant?: (number | null) | Variant;
         quantity: number;
+        title?: string | null;
+        size?: string | null;
+        sku?: string | null;
+        unitPrice?: number | null;
         id?: string | null;
       }[]
     | null;
-  shippingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
+  shippingAddress: {
+    addressLine1: string;
   };
   customer?: (number | null) | User;
   customerEmail?: string | null;
   transactions?: (number | Transaction)[] | null;
-  status?: OrderStatus;
+  status: OrderStatus;
   amount?: number | null;
   currency?: 'MAD' | null;
+  customerName: string;
   /**
    * To confirm the order. Customers without an account always give a phone number.
    */
   customerPhone: string;
+  subtotal?: number | null;
+  deliveryFee?: number | null;
+  cartID?: number | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -706,23 +708,10 @@ export interface Transaction {
         id?: string | null;
       }[]
     | null;
-  paymentMethod?: 'stripe' | null;
-  stripe?: {
-    customerID?: string | null;
-    paymentIntentID?: string | null;
-  };
-  billingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
+  billingAddress: {
+    name: string;
+    phone: string;
+    addressLine1: string;
   };
   status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
   customer?: (number | null) | User;
@@ -764,17 +753,9 @@ export interface Cart {
 export interface Address {
   id: number;
   customer?: (number | null) | User;
-  title?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  company?: string | null;
-  addressLine1?: string | null;
-  addressLine2?: string | null;
-  city?: string | null;
-  state?: string | null;
-  postalCode?: string | null;
-  country: 'MA';
+  name: string;
   phone: string;
+  addressLine1: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2138,17 +2119,9 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
  */
 export interface AddressesSelect<T extends boolean = true> {
   customer?: T;
-  title?: T;
-  firstName?: T;
-  lastName?: T;
-  company?: T;
-  addressLine1?: T;
-  addressLine2?: T;
-  city?: T;
-  state?: T;
-  postalCode?: T;
-  country?: T;
+  name?: T;
   phone?: T;
+  addressLine1?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2282,22 +2255,16 @@ export interface OrdersSelect<T extends boolean = true> {
         product?: T;
         variant?: T;
         quantity?: T;
+        title?: T;
+        size?: T;
+        sku?: T;
+        unitPrice?: T;
         id?: T;
       };
   shippingAddress?:
     | T
     | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
         addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
       };
   customer?: T;
   customerEmail?: T;
@@ -2305,7 +2272,11 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  customerName?: T;
   customerPhone?: T;
+  subtotal?: T;
+  deliveryFee?: T;
+  cartID?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2323,27 +2294,12 @@ export interface TransactionsSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
-  paymentMethod?: T;
-  stripe?:
-    | T
-    | {
-        customerID?: T;
-        paymentIntentID?: T;
-      };
   billingAddress?:
     | T
     | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
+        name?: T;
         phone?: T;
+        addressLine1?: T;
       };
   status?: T;
   customer?: T;
@@ -2411,6 +2367,27 @@ export interface Store {
    * Optional. One sentence under the Add to Cart button, such as your delivery times.
    */
   deliveryNote?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "delivery".
+ */
+export interface Delivery {
+  id: number;
+  /**
+   * The same price everywhere in Morocco.
+   */
+  fee?: number | null;
+  /**
+   * Cart amount. Leave empty to never offer free delivery.
+   */
+  freeFrom?: number | null;
+  /**
+   * Optional. Gets an email for each order, once email sending is set up on the server.
+   */
+  notificationEmail?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2647,6 +2624,18 @@ export interface StoreSelect<T extends boolean = true> {
   logo?: T;
   logoLight?: T;
   deliveryNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "delivery_select".
+ */
+export interface DeliverySelect<T extends boolean = true> {
+  fee?: T;
+  freeFrom?: T;
+  notificationEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

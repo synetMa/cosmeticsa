@@ -1,38 +1,39 @@
-import type { Metadata } from 'next'
-
-import { RenderParams } from '@/components/RenderParams'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React from 'react'
-import { headers as getHeaders } from 'next/headers'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
-
-import { CreateAccountForm } from '@/components/forms/CreateAccountForm'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { getSafeRedirect } from 'payload/shared'
+import React from 'react'
 
-export default async function CreateAccount() {
-  const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
+import { LoginForm } from '@/components/Account/LoginForm'
+import { SignInShell } from '@/components/Account/Shells'
+import { t } from '@/i18n'
+import { privatePage } from '@/lib/pageMetadata'
+import { getSession } from '@/lib/session'
 
-  if (user) {
-    redirect(`/account?warning=${encodeURIComponent('You are already logged in.')}`)
-  }
+type Props = { searchParams: Promise<{ redirect?: string | string[] }> }
+
+export const generateMetadata = privatePage(t.account.create)
+
+export default async function Page({ searchParams }: Props) {
+  const [{ redirect: wanted }, { user }] = await Promise.all([searchParams, getSession()])
+  // Only pages of this site: an outside link cannot send customers elsewhere after sign-in.
+  const redirectTo = getSafeRedirect({
+    fallbackTo: '/account',
+    redirectTo: typeof wanted === 'string' ? wanted : '',
+  })
+  if (user) redirect(redirectTo)
 
   return (
-    <div className="container py-16">
-      <h1 className="text-xl mb-4">Create Account</h1>
-      <RenderParams />
-      <CreateAccountForm />
-    </div>
+    <SignInShell text={t.account.createIntro} title={t.account.create}>
+      <LoginForm isNew redirectTo={redirectTo} />
+      <p className="mt-8 border-t pt-6">
+        {t.account.haveAccount}{' '}
+        <Link
+          className="underline underline-offset-4"
+          href={`/login?redirect=${encodeURIComponent(redirectTo)}`}
+        >
+          {t.account.login}
+        </Link>
+      </p>
+    </SignInShell>
   )
-}
-
-export const metadata: Metadata = {
-  description: 'Create an account or log in to your existing account.',
-  openGraph: await mergeOpenGraph({
-    title: 'Account',
-    url: '/account',
-  }),
-  title: 'Account',
 }
