@@ -13,6 +13,10 @@ import { Providers } from '@/providers'
 
 import './globals.css'
 
+// Every page shows the menu and footer from the database, so pages are made when they are visited.
+// The site can then be built without a database, as it is on the server.
+export const dynamic = 'force-dynamic'
+
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree' })
 const prata = Prata({ subsets: ['latin'], variable: '--font-prata', weight: '400' })
 

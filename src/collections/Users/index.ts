@@ -9,6 +9,7 @@ import { deleteRelated } from '@/hooks/deleteRelated'
 import { t } from '@/i18n'
 import { passwordEmail } from '@/lib/account/passwordEmail'
 import { label } from '@/lib/label'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 
@@ -28,6 +29,8 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
   },
   auth: {
+    // On the real site, the login cookie only travels over HTTPS.
+    cookies: { secure: getServerSideURL().startsWith('https://') },
     forgotPassword: {
       generateEmailHTML: (args) => passwordEmail(args?.token ?? ''),
       generateEmailSubject: () => t.emails.password.subject,

@@ -39,6 +39,7 @@ import { Header } from '@/globals/Header'
 import { Newsletter } from '@/globals/Newsletter'
 import { Social } from '@/globals/Social'
 import { Store } from '@/globals/Store'
+import { migrations } from '@/migrations'
 import { getEmailAdapter } from '@/utilities/email'
 import { plugins } from './plugins'
 
@@ -72,6 +73,8 @@ export default buildConfig({
     },
     // The database only changes through the files in src/migrations, here and on the server.
     push: false,
+    // On the server, new ones are applied when the site starts.
+    prodMigrations: migrations,
   }),
   editor: lexicalEditor({
     features: () => {

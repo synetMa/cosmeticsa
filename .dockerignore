@@ -1,0 +1,12 @@
+.git
+.next
+.claude
+.vscode
+node_modules
+**/.env*
+*.log
+*.tsbuildinfo
+docs
+public/media
+storage
+tests

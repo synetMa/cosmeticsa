@@ -6,13 +6,9 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { fileURLToPath } from 'url'
 
 import { adminOnly } from '@/access/adminOnly'
 import { label } from '@/lib/label'
-
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
   admin: {
@@ -47,6 +43,6 @@ export const Media: CollectionConfig = {
   upload: {
     adminThumbnail: 'thumbnail',
     imageSizes: [{ name: 'thumbnail', width: 300 }],
-    staticDir: path.resolve(dirname, '../../public/media'),
+    staticDir: path.resolve(process.cwd(), 'public/media'),
   },
 }

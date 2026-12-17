@@ -11,7 +11,7 @@ Online cosmetics store for Morocco, built with Next.js and Payload CMS in one pr
   - use logical CSS (`ms-`, `pe-`, `start-`, `text-start`), never left/right versions;
   - keep interface text in one dictionary, not inside components.
 - Payment: cash on delivery only. No card payment, no Stripe.
-- Hosting: the owner's VPS.
+- Hosting: the owner's VPS, with Coolify. `Dockerfile` builds the site without a database; new migrations run when it starts (`prodMigrations`); `/next/health` is the health check; steps in `docs/coolify.md`.
 
 ## Stack
 

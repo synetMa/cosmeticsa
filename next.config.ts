@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
     // Room for the photos of a review, which the browser makes smaller before sending.
     serverActions: { bodySizeLimit: '6mb' },
   },
+  // The Dockerfile asks for a small, self-contained copy of the site.
+  output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
+  // The image library loads these files in a way the build does not notice.
+  outputFileTracingIncludes: {
+    '/**': ['./node_modules/.pnpm/@img+sharp-*/node_modules/@img/**/*'],
+  },
   reactStrictMode: true,
   redirects,
   webpack: (webpackConfig) => {
