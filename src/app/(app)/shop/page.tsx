@@ -1,96 +1,27 @@
-import { ProductCard, productCardSelect } from '@/components/ProductCard'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import type { Metadata } from 'next'
+
 import React from 'react'
 
-export const metadata = {
-  description: 'Search for products in the store.',
-  title: 'Shop',
-}
+import type { SearchParams } from '@/lib/listing/filters'
 
-type SearchParams = { [key: string]: string | string[] | undefined }
+import { Listing } from '@/components/Listing'
+import { t } from '@/i18n'
+import { getListingMetadata } from '@/lib/listing/metadata'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
-type Props = {
-  searchParams: Promise<SearchParams>
+type Props = { searchParams: Promise<SearchParams> }
+
+const path = '/shop'
+const getTexts = async () => {
+  const { shop } = await getCachedGlobal('listings')()
+  return { text: shop?.text, title: shop?.title || t.listing.shop }
 }
 
 export default async function ShopPage({ searchParams }: Props) {
-  const { q: searchValue, sort, category } = await searchParams
-  const payload = await getPayload({ config: configPromise })
+  return <Listing {...await getTexts()} path={path} searchParams={await searchParams} />
+}
 
-  const products = await payload.find({
-    collection: 'products',
-    draft: false,
-    overrideAccess: false,
-    depth: 1,
-    select: productCardSelect,
-    ...(sort ? { sort } : { sort: 'title' }),
-    ...(searchValue || category
-      ? {
-          where: {
-            and: [
-              {
-                _status: {
-                  equals: 'published',
-                },
-              },
-              ...(searchValue
-                ? [
-                    {
-                      or: [
-                        {
-                          title: {
-                            like: searchValue,
-                          },
-                        },
-                        {
-                          description: {
-                            like: searchValue,
-                          },
-                        },
-                      ],
-                    },
-                  ]
-                : []),
-              ...(category
-                ? [
-                    {
-                      categories: {
-                        contains: category,
-                      },
-                    },
-                  ]
-                : []),
-            ],
-          },
-        }
-      : {}),
-  })
-
-  const resultsText = products.docs.length > 1 ? 'results' : 'result'
-
-  return (
-    <div>
-      {searchValue ? (
-        <p className="mb-4">
-          {products.docs?.length === 0
-            ? 'There are no products that match '
-            : `Showing ${products.docs.length} ${resultsText} for `}
-          <span className="font-bold">&quot;{searchValue}&quot;</span>
-        </p>
-      ) : null}
-
-      {!searchValue && products.docs?.length === 0 && (
-        <p className="mb-4">No products found. Please try different filters.</p>
-      )}
-
-      {products?.docs.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
-          {products.docs.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      ) : null}
-    </div>
-  )
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { text, title } = await getTexts()
+  return getListingMetadata({ description: text, path, searchParams: await searchParams, title })
 }

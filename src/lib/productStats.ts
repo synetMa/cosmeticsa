@@ -17,11 +17,12 @@ export type PriceStats = {
 }
 
 export type RatingStats = {
-  averageRating: null | number
+  /** 0 when the product has no approved review. */
+  averageRating: number
   reviewCount: number
 }
 
-const discountOf = ({ compareAtPriceInMAD, priceInMAD }: Offer): number =>
+export const discountOf = ({ compareAtPriceInMAD, priceInMAD }: Offer): number =>
   priceInMAD && compareAtPriceInMAD && compareAtPriceInMAD > priceInMAD
     ? Math.round((1 - priceInMAD / compareAtPriceInMAD) * 100)
     : 0
@@ -75,7 +76,7 @@ export const getRatingStats = async (productID: ID, req: PayloadRequest): Promis
   const total = docs.reduce((sum, { rating }) => sum + rating, 0)
 
   return {
-    averageRating: docs.length ? Math.round((total / docs.length) * 10) / 10 : null,
+    averageRating: docs.length ? Math.round((total / docs.length) * 10) / 10 : 0,
     reviewCount: docs.length,
   }
 }

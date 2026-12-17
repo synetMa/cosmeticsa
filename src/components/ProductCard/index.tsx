@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-import type { Product, ProductsSelect } from '@/payload-types'
+import type { Product } from '@/payload-types'
 
 import { Rating } from '@/components/Rating'
 import { Button } from '@/components/ui/button'
@@ -12,25 +12,9 @@ import { formatPrice } from '@/lib/price'
 import { cn } from '@/utilities/cn'
 
 import { AddToCartButton } from './AddToCartButton'
+import type { productCardSelect } from './select'
 
-/** What a card needs. Use with `depth: 1` so the brand, badge and image are filled in. */
-export const productCardSelect = {
-  averageRating: true,
-  badge: true,
-  brand: true,
-  discountPercent: true,
-  displayCompareAtPrice: true,
-  displayPrice: true,
-  enableVariants: true,
-  gallery: true,
-  inStock: true,
-  inventory: true,
-  reviewCount: true,
-  slug: true,
-  title: true,
-} as const satisfies ProductsSelect
-
-type CardProduct = { id: number } & Pick<Product, keyof typeof productCardSelect>
+export type CardProduct = { id: number } & Pick<Product, keyof typeof productCardSelect>
 
 type Props = {
   product: CardProduct

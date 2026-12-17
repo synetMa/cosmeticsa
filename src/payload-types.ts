@@ -86,6 +86,7 @@ export interface Config {
     faqs: Faq;
     media: Media;
     users: User;
+    subscribers: Subscriber;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -129,6 +130,7 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -150,6 +152,8 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | 'fr' | 'fr'[];
   globals: {
     store: Store;
+    home: Home;
+    listings: Listing;
     announcement: Announcement;
     header: Header;
     footer: Footer;
@@ -158,6 +162,8 @@ export interface Config {
   };
   globalsSelect: {
     store: StoreSelect<false> | StoreSelect<true>;
+    home: HomeSelect<false> | HomeSelect<true>;
+    listings: ListingsSelect<false> | ListingsSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -490,7 +496,7 @@ export interface Product {
   skinTypes?: (number | SkinType)[] | null;
   trustIcons?: (number | TrustIcon)[] | null;
   /**
-   * Shown first in the shop.
+   * Shown first in the shop and on the home page.
    */
   featured?: boolean | null;
   /**
@@ -1372,6 +1378,16 @@ export interface Faq {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1466,6 +1482,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1956,6 +1976,15 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2378,6 +2407,54 @@ export interface Store {
    */
   logo?: (number | null) | Media;
   logoLight?: (number | null) | Media;
+  /**
+   * Optional. One sentence under the Add to Cart button, such as your delivery times.
+   */
+  deliveryNote?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  hero?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    text?: string | null;
+    /**
+     * Wide, fairly dark photo with the subject on the right: the text is white, on the left.
+     */
+    image?: (number | null) | Media;
+    buttonLabel?: string | null;
+    buttonUrl?: string | null;
+  };
+  /**
+   * Shows the products ticked as "Featured".
+   */
+  bestSellers?: {
+    title?: string | null;
+    text?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listings".
+ */
+export interface Listing {
+  id: number;
+  shop?: {
+    title?: string | null;
+    text?: string | null;
+  };
+  offers?: {
+    title?: string | null;
+    text?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2569,6 +2646,53 @@ export interface StoreSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
   logoLight?: T;
+  deliveryNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
+      };
+  bestSellers?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listings_select".
+ */
+export interface ListingsSelect<T extends boolean = true> {
+  shop?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  offers?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

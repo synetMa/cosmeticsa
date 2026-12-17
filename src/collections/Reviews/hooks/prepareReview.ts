@@ -5,13 +5,7 @@ import { APIError } from 'payload'
 import { checkRole } from '@/access/utilities'
 import { hasBoughtProduct } from '@/lib/verifiedBuyer'
 import { relationId } from '@/lib/relationId'
-
-/** "Salma Bennani" → "Salma B.", so full names are never published. */
-const publicName = (name: null | string | undefined): string => {
-  const [first, ...rest] = (name ?? '').trim().split(/\s+/)
-  const last = rest.at(-1)
-  return first ? `${first}${last ? ` ${last[0].toUpperCase()}.` : ''}` : 'Client'
-}
+import { publicName } from '@/lib/reviews/publicName'
 
 /**
  * Decides everything a customer must not choose: who wrote the review, its approval status and

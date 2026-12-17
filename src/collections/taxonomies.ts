@@ -2,6 +2,7 @@ import type { CollectionConfig, Field } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { slugField } from '@/fields/slug'
+import { revalidateNavigation } from '@/hooks/revalidateNavigation'
 import { label } from '@/lib/label'
 
 const access: CollectionConfig['access'] = {
@@ -25,6 +26,7 @@ export const Concerns: CollectionConfig = {
   access,
   admin: { group: label('Catalogue', 'Catalog'), useAsTitle: 'title' },
   fields: [name(), slugField()],
+  hooks: { afterChange: [revalidateNavigation], afterDelete: [revalidateNavigation] },
   labels: {
     plural: label('Besoins', 'Concerns'),
     singular: label('Besoin', 'Concern'),
@@ -38,6 +40,7 @@ export const SkinTypes: CollectionConfig = {
   access,
   admin: { group: label('Catalogue', 'Catalog'), useAsTitle: 'title' },
   fields: [name(), slugField()],
+  hooks: { afterChange: [revalidateNavigation], afterDelete: [revalidateNavigation] },
   labels: {
     plural: label('Types de peau', 'Skin types'),
     singular: label('Type de peau', 'Skin type'),

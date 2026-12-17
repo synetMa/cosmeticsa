@@ -10,7 +10,7 @@ import { slugify } from '@/lib/slugify'
 import config from '@/payload.config'
 
 import * as data from './data'
-import { productImage, sceneImage } from './images'
+import { bannerImage, productImage, sceneImage } from './images'
 
 const context = { disableRevalidate: true }
 
@@ -254,6 +254,11 @@ const run = async () => {
   })
 
   await payload.updateGlobal({
+    slug: 'store',
+    context,
+    data: { deliveryNote: 'Texte d’exemple : indiquez ici vos délais de livraison.' },
+  })
+  await payload.updateGlobal({
     slug: 'announcement',
     context,
     data: { enabled: true, text: 'Paiement à la livraison' },
@@ -303,6 +308,30 @@ const run = async () => {
       placeholder: 'Votre e-mail',
       text: 'Texte d’exemple. Recevez nos nouveautés et nos conseils par e-mail.',
       title: 'Restez au courant',
+    },
+  })
+  await payload.updateGlobal({
+    slug: 'home',
+    context,
+    data: {
+      bestSellers: {
+        text: 'Texte d’exemple. Présentez ici votre sélection en une phrase.',
+        title: 'Meilleures ventes',
+      },
+      hero: {
+        eyebrow: 'Notre boutique',
+        image: await image('banniere-accueil', 'Flacons sur fond sombre', await bannerImage()),
+        text: 'Texte d’exemple. Présentez ici votre boutique en une ou deux phrases.',
+        title: 'Découvrez nos collections',
+      },
+    },
+  })
+  await payload.updateGlobal({
+    slug: 'listings',
+    context,
+    data: {
+      offers: { text: 'Les produits dont le prix est réduit en ce moment.', title: 'Offres' },
+      shop: { text: 'Tous les produits de la boutique.', title: 'Tous les produits' },
     },
   })
   await payload.updateGlobal({

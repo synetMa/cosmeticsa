@@ -75,3 +75,39 @@ export const sceneImage = (shape: Shape, body: string, cap: string, wall: string
       <ellipse cx="470" cy="880" rx="210" ry="22" fill="#000" opacity=".16"/>
       ${packshot(shape, body, cap)}</svg>`,
   )
+
+const leaf = (x: number, y: number, angle: number, size: number, color: string) =>
+  `<path d="M0 0C${size * 0.35} ${-size * 0.38} ${size * 0.8} ${-size * 0.32} ${size} 0C${size * 0.8} ${size * 0.32} ${size * 0.35} ${size * 0.38} 0 0z" fill="${color}" transform="translate(${x} ${y}) rotate(${angle})"/>`
+
+const branch = (x: number, y: number, angle: number, scale: number) => `
+  <g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+    <path d="M0 0Q180 30 380 0" fill="none" stroke="#33442f" stroke-width="6"/>
+    ${[40, 100, 160, 220, 280, 335]
+      .map(
+        (at, index) =>
+          leaf(at, 12, -58 + index * 4, 120 - index * 8, index % 2 ? '#5d7a45' : '#4b6639') +
+          leaf(at, 14, 52 - index * 4, 112 - index * 8, index % 2 ? '#42592f' : '#547040'),
+      )
+      .join('')}
+    ${leaf(380, 0, 0, 95, '#688850')}
+  </g>`
+
+/** Wide, dark banner: two plain bottles on the right, leaves behind them, space for text. */
+export const bannerImage = () =>
+  toWebp(`<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="900">
+    <defs>${shade}
+      <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2c312f"/><stop offset=".55" stop-color="#3c4441"/><stop offset="1" stop-color="#1f2322"/>
+      </linearGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+    </defs>
+    <rect width="2400" height="900" fill="url(#wall)"/>
+    <g filter="url(#blur)" fill="#fff" opacity=".07">
+      <path d="M300 0h170L-100 760v-230zM760 0h90L60 900h-160zM1250 0h230L620 900H420z"/>
+    </g>
+    <rect y="745" width="2400" height="155" fill="#181b1a" opacity=".75"/>
+    ${branch(2440, 130, 168, 1.35)}${branch(2460, 420, 188, 1.25)}${branch(2080, -50, 118, 0.9)}${branch(2440, 660, 200, 1)}
+    <ellipse cx="1700" cy="800" rx="210" ry="20" fill="#000" opacity=".45" filter="url(#blur)"/>
+    <g transform="translate(1300 45) scale(.85)">${packshot('dropper', '#41323a', '#211c20')}</g>
+    <g transform="translate(1105 300) scale(.55)">${packshot('jar', '#574650', '#2a2328')}</g>
+  </svg>`)

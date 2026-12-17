@@ -20,6 +20,7 @@ import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
 import { t } from '@/i18n'
+import { getDocumentPath } from '@/lib/paths'
 import { Button } from '@/components/ui/button'
 import { Product, VariantOption } from '@/payload-types'
 
@@ -118,7 +119,7 @@ export function CartModal() {
                         </div>
                         <Link
                           className="z-30 flex flex-row space-x-4"
-                          href={`/products/${(item.product as Product)?.slug}`}
+                          href={getDocumentPath('products', product.slug)}
                         >
                           <div className="relative h-16 w-16 cursor-pointer overflow-hidden bg-surface">
                             {image?.url && (

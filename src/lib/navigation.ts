@@ -35,9 +35,12 @@ const tagsOf = (...globals: string[]) => [navigationTag, ...globals.map((slug) =
 export const getStore = unstable_cache(
   async () => {
     const payload = await getPayload({ config: configPromise })
-    const { name, logo, logoLight } = await payload.findGlobal({ slug: 'store', depth: 1 })
+    const { name, deliveryNote, logo, logoLight } = await payload.findGlobal({
+      slug: 'store',
+      depth: 1,
+    })
 
-    return { name, logo: toLogo(logo), logoLight: toLogo(logoLight) }
+    return { name, deliveryNote, logo: toLogo(logo), logoLight: toLogo(logoLight) }
   },
   ['store'],
   { tags: tagsOf('store') },

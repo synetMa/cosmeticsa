@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@/payload.config'
 
-import { migrations } from '../../src/migrations'
+import { resetDatabase } from './resetDatabase'
 
 type Json = Record<string, any>
 
@@ -89,14 +89,7 @@ const product = (data: Json) =>
 beforeAll(async () => {
   payload = await getPayload({ config })
 
-  const db = payload.db as unknown as {
-    dropDatabase: (args: { adapter: unknown }) => Promise<void>
-    migrate: (args: { migrations: unknown }) => Promise<void>
-    poolOptions: { connectionString: string }
-  }
-  if (!db.poolOptions.connectionString.endsWith('_test')) throw new Error('Not the test database')
-  await db.dropDatabase({ adapter: payload.db })
-  await db.migrate({ migrations })
+  await resetDatabase(payload)
 
   for (const [name, roles] of [
     ['admin', ['admin']],
@@ -198,7 +191,7 @@ describe('catalog', () => {
       body: { averageRating: 5, compareAtPriceInMAD: 12500, discountPercent: 90, reviewCount: 999 },
     })
     expect(body.doc).toMatchObject({
-      averageRating: null,
+      averageRating: 0,
       discountPercent: 20,
       displayPrice: 10000,
       inStock: true,

@@ -37,6 +37,18 @@ export const Store: GlobalConfig = {
       ),
       relationTo: 'media',
     },
+    {
+      name: 'deliveryNote',
+      type: 'text',
+      admin: {
+        description: label(
+          'Facultatif. Une phrase sous le bouton « Ajouter au panier », par exemple vos délais.',
+          'Optional. One sentence under the Add to Cart button, such as your delivery times.',
+        ),
+      },
+      label: label('Message de livraison', 'Delivery note'),
+      localized: true,
+    },
   ],
   hooks: { afterChange: [revalidateGlobal] },
   label: label('Boutique', 'Store'),

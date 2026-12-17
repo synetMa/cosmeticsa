@@ -54,6 +54,8 @@ const calculatedFields: Field[] = [
         type: 'number',
         access: calculated,
         admin: { readOnly: true, width: '25%' },
+        // 0 and not empty: PostgreSQL would list products without a rating first.
+        defaultValue: 0,
         index: true,
         label: label('Note moyenne', 'Average rating'),
       },
@@ -291,8 +293,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   type: 'checkbox',
                   admin: {
                     description: label(
-                      'Affiché en premier dans la boutique.',
-                      'Shown first in the shop.',
+                      'Affiché en premier dans la boutique et sur la page d’accueil.',
+                      'Shown first in the shop and on the home page.',
                     ),
                     width: '50%',
                   },

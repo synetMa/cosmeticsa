@@ -14,21 +14,44 @@ const Stars: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 )
 
-type Props = { className?: string; count: number; rating: number }
+/** One star, in the current text colour. */
+export const Star: React.FC<{ className?: string }> = ({ className }) => (
+  <svg aria-hidden className={className} viewBox="0 0 20 20">
+    <path d={star} fill="currentColor" />
+  </svg>
+)
 
-/** Five stars filled to the exact average, then the number of reviews. */
-export const Rating: React.FC<Props> = ({ className, count, rating }) => (
+/** Five stars filled to the exact rating. Decorative: write the rating in text next to it. */
+export const RatingStars: React.FC<{ className?: string; rating: number }> = ({
+  className,
+  rating,
+}) => (
+  <span
+    aria-hidden
+    className={cn('relative block h-[1em] w-[5em] shrink-0 text-border', className)}
+  >
+    <Stars />
+    <span
+      className="absolute inset-y-0 start-0 overflow-hidden text-star"
+      style={{ width: `${(rating / 5) * 100}%` }}
+    >
+      <Stars className="w-[5em] max-w-none" />
+    </span>
+  </span>
+)
+
+type Props = {
+  className?: string
+  count: number
+  /** Text after the stars. The number of reviews in brackets by default. */
+  label?: string
+  rating: number
+}
+
+export const Rating: React.FC<Props> = ({ className, count, label, rating }) => (
   <div className={cn('flex items-center gap-1.5 text-sm text-muted-foreground', className)}>
     <span className="sr-only">{t.product.rating(String(rating).replace('.', ','), count)}</span>
-    <span aria-hidden className="relative block h-[1em] w-[5em] shrink-0 text-border">
-      <Stars />
-      <span
-        className="absolute inset-y-0 start-0 overflow-hidden text-star"
-        style={{ width: `${(rating / 5) * 100}%` }}
-      >
-        <Stars className="w-[5em] max-w-none" />
-      </span>
-    </span>
-    <span aria-hidden>({count})</span>
+    <RatingStars rating={rating} />
+    <span aria-hidden>{label ?? `(${count})`}</span>
   </div>
 )

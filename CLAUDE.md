@@ -80,6 +80,24 @@ Discount %, average rating and review counts are calculated, never typed in.
 - `/product/[slug]`: gallery, variants, reviews, related products, FAQ
 - `/cart`, `/checkout`, `/account`, `/wishlist`, `/search`, `/blog`, `/blog/[slug]`, `/about`
 
+How the listing pages work (Phase 4):
+
+- `src/components/Listing` is the one shared page; a route only gives it a title and a scope (category, brand or on sale).
+- `src/lib/listing/filters.ts` holds the address words (`categorie`, `marque`, `besoin`, `peau`, `offre`, `tri`, `page`, `q`); `findProducts.ts` builds the database query.
+- Home texts and banner: `home` global. Shop and offers headings: `listings` global. Newsletter addresses: `subscribers` collection, admins only, filled by the form's server action.
+- Do not add `loading.tsx` to category or brand pages: unknown addresses would answer 200 instead of 404.
+- Scripts run outside Next cannot refresh the site's cache. Restart the dev server and delete `.next` after them.
+
+How the product page works (Phase 5):
+
+- `src/app/(app)/product/[slug]` puts together `src/components/ProductPage` and `src/components/Reviews`. Old `/products/...` links redirect to it.
+- `src/lib/product/getProduct.ts` turns sizes into "offers" (price, old price, stock). The chosen size is in the address as `?format=200-ml`. A gallery photo linked to a size shows when that size is chosen.
+- `src/lib/reviews` finds, saves and votes on reviews; `src/components/Reviews/actions.ts` is what the browser calls. Writing and voting need an account.
+- `src/hooks/syncVerifiedReviews.ts` updates "Achat vérifié" when an order becomes completed, changes or is deleted.
+- The browser makes review photos smaller before sending them (limit in `next.config.ts`: 6 MB per request; the web server in front must allow it too).
+- The wishlist heart from the design is not on the page yet: it comes with the wishlist in Phase 6.
+- Do not name a new folder like an old one with different capitals: Windows treats them as the same.
+
 ## Behaviour
 
 - Filters: category, brand, concern, skin type, special offers. They combine, live in the URL, run on the server and show a live result count.

@@ -4,7 +4,7 @@ export const collectionPaths = {
   categories: '/category',
   pages: '',
   posts: '/blog',
-  products: '/products',
+  products: '/product',
 } as const
 
 export type CollectionWithPage = keyof typeof collectionPaths

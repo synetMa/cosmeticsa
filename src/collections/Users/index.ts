@@ -21,7 +21,7 @@ export const Users: CollectionConfig = {
     update: adminOrSelf,
   },
   admin: {
-    group: 'Users',
+    group: label('Clients', 'Customers'),
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
   },

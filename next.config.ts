@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
       }),
     ],
   },
+  experimental: {
+    // Room for the photos of a review, which the browser makes smaller before sending.
+    serverActions: { bodySizeLimit: '6mb' },
+  },
   reactStrictMode: true,
   redirects,
   webpack: (webpackConfig) => {

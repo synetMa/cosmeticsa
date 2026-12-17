@@ -29,8 +29,11 @@ import { ReviewVotes } from '@/collections/ReviewVotes'
 import { Badges, Concerns, SkinTypes, TrustIcons } from '@/collections/taxonomies'
 import { Users } from '@/collections/Users'
 import { localization } from '@/config/locales'
+import { Subscribers } from '@/collections/Subscribers'
 import { Announcement } from '@/globals/Announcement'
 import { Footer } from '@/globals/Footer'
+import { Home } from '@/globals/Home'
+import { Listings } from '@/globals/Listings'
 import { Header } from '@/globals/Header'
 import { Newsletter } from '@/globals/Newsletter'
 import { Social } from '@/globals/Social'
@@ -59,6 +62,7 @@ export default buildConfig({
     Faqs,
     Media,
     Users,
+    Subscribers,
   ],
   db: postgresAdapter({
     pool: {
@@ -104,7 +108,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Store, Announcement, Header, Footer, Newsletter, Social],
+  globals: [Store, Home, Listings, Announcement, Header, Footer, Newsletter, Social],
   i18n: {
     fallbackLanguage: 'fr',
     supportedLanguages: { en, fr },

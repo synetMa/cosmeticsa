@@ -56,7 +56,7 @@ export const ProductItem: React.FC<Props> = ({
   }
 
   const itemPrice = variant?.priceInMAD || product.priceInMAD
-  const itemURL = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
+  const itemURL = `/product/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
 
   return (
     <div className="flex items-center gap-4">

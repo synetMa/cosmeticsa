@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { HomePlaceholder } from '@/components/HomePlaceholder'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -47,11 +46,6 @@ export default async function Page({ params }: Args) {
   const page = await queryPageBySlug({
     slug,
   })
-
-  // Placeholder until the home page is built in Phase 4.
-  if (!page && slug === 'home') {
-    return <HomePlaceholder />
-  }
 
   if (!page) {
     return notFound()

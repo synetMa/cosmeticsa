@@ -2,21 +2,17 @@
 
 import React from 'react'
 
-export default function Error({ reset }: { reset: () => void }) {
+import { Button } from '@/components/ui/button'
+import { t } from '@/i18n'
+
+export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <div className="mx-auto my-4 flex max-w-xl flex-col rounded-lg border border-neutral-200 bg-white p-8 md:p-12 dark:border-neutral-800 dark:bg-black">
-      <h2 className="text-xl font-bold">Oh no!</h2>
-      <p className="my-2">
-        There was an issue with our storefront. This could be a temporary issue, please try your
-        action again.
-      </p>
-      <button
-        className="mx-auto mt-4 flex w-full items-center justify-center rounded-full bg-blue-600 p-4 tracking-wide text-white hover:opacity-90"
-        onClick={() => reset()}
-        type="button"
-      >
-        Try Again
-      </button>
+    <div className="container flex flex-col items-center gap-6 py-24 text-center lg:py-36">
+      <h1 className="text-4xl text-primary lg:text-5xl">{t.errors.title}</h1>
+      <p className="text-muted-foreground">{t.errors.text}</p>
+      <Button onClick={reset} type="button">
+        {t.errors.retry}
+      </Button>
     </div>
   )
 }

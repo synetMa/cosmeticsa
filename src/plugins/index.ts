@@ -12,6 +12,7 @@ import { ProductsCollection } from '@/collections/Products'
 import { translatableLabel, variantsCollectionOverride } from '@/collections/Products/variants'
 import { supportedCountries } from '@/config/countries'
 import { currenciesConfig } from '@/config/currencies'
+import { syncVerifiedReviews, syncVerifiedReviewsAfterDelete } from '@/hooks/syncVerifiedReviews'
 import { label } from '@/lib/label'
 import { type CollectionWithPage, collectionPaths, getDocumentPath } from '@/lib/paths'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
@@ -109,6 +110,14 @@ export const plugins: Plugin[] = [
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
         ...defaultCollection,
+        hooks: {
+          ...defaultCollection.hooks,
+          afterChange: [...(defaultCollection.hooks?.afterChange ?? []), syncVerifiedReviews],
+          afterDelete: [
+            ...(defaultCollection.hooks?.afterDelete ?? []),
+            syncVerifiedReviewsAfterDelete,
+          ],
+        },
         fields: [
           ...defaultCollection.fields,
           {

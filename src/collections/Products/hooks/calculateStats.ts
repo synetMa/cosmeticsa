@@ -12,7 +12,7 @@ export const calculateStats: CollectionBeforeChangeHook = async ({ data, origina
       : summarizeOffers([])
     : summarizeOffers([data])
 
-  const ratings = id ? await getRatingStats(id, req) : { averageRating: null, reviewCount: 0 }
+  const ratings = id ? await getRatingStats(id, req) : { averageRating: 0, reviewCount: 0 }
 
   return { ...data, ...prices, ...ratings }
 }
