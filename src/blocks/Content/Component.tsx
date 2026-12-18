@@ -22,7 +22,7 @@ export const ContentBlock: React.FC<
   }
 
   return (
-    <div className="container my-16">
+    <div className="container">
       <div className="grid grid-cols-4 lg:grid-cols-12 gap-y-8 gap-x-16">
         {columns &&
           columns.length > 0 &&
@@ -36,7 +36,13 @@ export const ContentBlock: React.FC<
                 })}
                 key={index}
               >
-                {richText && <RichText data={richText} enableGutter={false} />}
+                {richText && (
+                  <RichText
+                    className="mx-0 max-w-3xl text-base leading-relaxed wrap-break-word lg:text-lg [&_:is(h2,h3,h4)]:font-normal [&_:is(h2,h3,h4)]:text-primary [&>:first-child]:mt-0"
+                    data={richText}
+                    enableGutter={false}
+                  />
+                )}
 
                 {enableLink && <CMSLink {...link} />}
               </div>

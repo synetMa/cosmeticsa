@@ -3,6 +3,7 @@ import { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexi
 import { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import {
   JSXConvertersFunction,
+  LinkJSXConverter,
   RichText as RichTextWithoutBlocks,
 } from '@payloadcms/richtext-lexical/react'
 
@@ -15,6 +16,7 @@ import type {
 } from '@/payload-types'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
+import { type CollectionWithPage, getDocumentPath } from '@/lib/paths'
 import { cn } from '@/utilities/cn'
 
 type NodeTypes =
@@ -23,6 +25,15 @@ type NodeTypes =
 
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
+  ...LinkJSXConverter({
+    internalDocToHref: ({ linkNode }) => {
+      const { relationTo, value } = linkNode.fields.doc ?? {}
+      return getDocumentPath(
+        relationTo as CollectionWithPage,
+        value && typeof value === 'object' ? (value.slug as string) : null,
+      )
+    },
+  }),
   blocks: {
     banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
     mediaBlock: ({ node }) => (

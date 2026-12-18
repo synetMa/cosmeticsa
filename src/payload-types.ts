@@ -2568,6 +2568,10 @@ export interface Listing {
     title?: string | null;
     text?: string | null;
   };
+  blog?: {
+    title?: string | null;
+    text?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2910,6 +2914,12 @@ export interface ListingsSelect<T extends boolean = true> {
         text?: T;
       };
   offers?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  blog?:
     | T
     | {
         title?: T;

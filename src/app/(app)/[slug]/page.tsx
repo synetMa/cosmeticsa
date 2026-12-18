@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { SectionHeading } from '@/components/SectionHeading'
+import { hasContent } from '@/components/StoreText'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import configPromise from '@payload-config'
@@ -27,10 +29,17 @@ export default async function Page({ params }: Args) {
     return notFound()
   }
 
-  const { hero, layout } = page
+  const { hero, layout, title } = page
+  // Without a banner text, the page opens with its title.
+  const showsTitle = hero.type === 'none' || !hasContent(hero.richText)
 
   return (
-    <article className="pt-16 pb-24">
+    <article className="pt-8 pb-16 lg:pt-14 lg:pb-28">
+      {showsTitle ? (
+        <div className="container">
+          <SectionHeading as="h1" className="mb-0 lg:mb-0" title={title} />
+        </div>
+      ) : null}
       <RenderHero {...hero} />
       <RenderBlocks blocks={layout} />
     </article>

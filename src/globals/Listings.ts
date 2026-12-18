@@ -14,7 +14,7 @@ const texts = (name: string, title: Record<string, string>): Field => ({
   label: title,
 })
 
-/** Headings of the product pages that are not a category or a brand. */
+/** Headings of the shop, offers and blog pages. */
 export const Listings: GlobalConfig = {
   slug: 'listings',
   access: { read: () => true, update: adminOnly },
@@ -22,7 +22,8 @@ export const Listings: GlobalConfig = {
   fields: [
     texts('shop', label('Page Boutique', 'Shop page')),
     texts('offers', label('Page Offres', 'Offers page')),
+    texts('blog', label('Page Blog', 'Blog page')),
   ],
   hooks: { afterChange: [revalidateGlobal] },
-  label: label('Pages de produits', 'Product pages'),
+  label: label('Boutique, offres et blog', 'Shop, offers and blog'),
 }

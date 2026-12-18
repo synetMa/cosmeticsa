@@ -9,7 +9,8 @@ import { getServerSideURL } from './getURL'
 
 export const generateMeta = async ({ doc }: { doc: null | Page | Product }): Promise<Metadata> => {
   const image = doc?.meta?.image
-  const title = doc?.meta?.title || doc?.title || (await getStore()).name
+  const { name } = await getStore()
+  const title = doc?.meta?.title || (doc?.title ? `${doc.title} | ${name}` : name)
   const description = doc?.meta?.description || undefined
 
   return {

@@ -42,11 +42,7 @@ export const MediaBlock: React.FC<
         className,
       )}
     >
-      <Media
-        imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-        resource={media}
-        src={staticImage}
-      />
+      <Media imgClassName={cn('w-full', imgClassName)} resource={media} src={staticImage} />
       {caption && (
         <div
           className={cn(

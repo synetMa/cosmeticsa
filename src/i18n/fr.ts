@@ -57,6 +57,14 @@ export const fr = {
     sending: 'Envoi…',
     title: 'Mon compte',
   },
+  blog: {
+    all: 'Tous les articles',
+    author: (name: string) => `Par ${name}`,
+    empty: 'Aucun article pour le moment.',
+    more: 'À lire aussi',
+    products: 'Les produits de cet article',
+    title: 'Blog',
+  },
   cart: {
     add: 'Ajouter au panier',
     addError: 'Le produit n’a pas pu être ajouté. Réessayez.',
