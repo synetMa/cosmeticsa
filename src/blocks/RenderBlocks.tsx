@@ -2,10 +2,15 @@ import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
+import { ContactDetailsBlock } from '@/blocks/ContactDetails/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { OrderStepsBlock } from '@/blocks/OrderSteps/Component'
+import { PageOpeningBlock } from '@/blocks/PageOpening/Component'
+import { PhotoTextBlock } from '@/blocks/PhotoText/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
+import { isFullWidth } from '@/blocks/isFullWidth'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
@@ -15,10 +20,14 @@ const blockComponents = {
   archive: ArchiveBlock,
   banner: BannerBlock,
   carousel: CarouselBlock,
+  contactDetails: ContactDetailsBlock,
   content: ContentBlock,
   cta: CallToActionBlock,
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
+  orderSteps: OrderStepsBlock,
+  pageOpening: PageOpeningBlock,
+  photoText: PhotoTextBlock,
   threeItemGrid: ThreeItemGridBlock,
 }
 
@@ -40,7 +49,7 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="my-10 lg:my-16" key={index}>
+                <div className={isFullWidth(block) ? undefined : 'my-10 lg:my-16'} key={index}>
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - weird type mismatch here */}
                   <Block id={toKebabCase(blockName!)} {...block} />

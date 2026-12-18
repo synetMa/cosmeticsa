@@ -7,6 +7,8 @@ import * as migration_20261217_135253_remove_unused_order_fields from './2026121
 import * as migration_20261217_142205_home_slider_sections from './20261217_142205_home_slider_sections'
 import * as migration_20261217_142219_remove_old_home_banner from './20261217_142219_remove_old_home_banner'
 import * as migration_20261218_083343_blog_texts from './20261218_083343_blog_texts'
+import * as migration_20261218_092839_page_sections from './20261218_092839_page_sections'
+import * as migration_20261218_093505_store_icon from './20261218_093505_store_icon'
 
 export const migrations = [
   {
@@ -53,5 +55,15 @@ export const migrations = [
     up: migration_20261218_083343_blog_texts.up,
     down: migration_20261218_083343_blog_texts.down,
     name: '20261218_083343_blog_texts',
+  },
+  {
+    up: migration_20261218_092839_page_sections.up,
+    down: migration_20261218_092839_page_sections.down,
+    name: '20261218_092839_page_sections',
+  },
+  {
+    up: migration_20261218_093505_store_icon.up,
+    down: migration_20261218_093505_store_icon.down,
+    name: '20261218_093505_store_icon',
   },
 ]

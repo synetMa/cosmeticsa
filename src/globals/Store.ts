@@ -38,6 +38,21 @@ export const Store: GlobalConfig = {
       relationTo: 'media',
     },
     {
+      name: 'icon',
+      type: 'upload',
+      admin: {
+        description: label(
+          'Petite image carrée affichée dans l’onglet du navigateur et à côté du site dans Google. PNG de 512 × 512, avec un dessin simple.',
+          'Small square picture shown in the browser tab and next to the site in Google. PNG, 512 × 512, with a simple drawing.',
+        ),
+      },
+      filterOptions: {
+        mimeType: { in: ['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'] },
+      },
+      label: label('Icône du site', 'Site icon'),
+      relationTo: 'media',
+    },
+    {
       name: 'deliveryNote',
       type: 'text',
       admin: {

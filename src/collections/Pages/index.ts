@@ -10,6 +10,7 @@ import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { FormBlock } from '@/blocks/Form/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
+import { ContactDetails, OrderSteps, PageOpening, PhotoText } from '@/blocks/pageSections'
 import { label } from '@/lib/label'
 import { hero } from '@/fields/hero'
 import { slugField } from '@/fields/slug'
@@ -86,6 +87,10 @@ export const Pages: CollectionConfig = {
               name: 'layout',
               type: 'blocks',
               blocks: [
+                PageOpening,
+                PhotoText,
+                OrderSteps,
+                ContactDetails,
                 CallToAction,
                 Content,
                 MediaBlock,

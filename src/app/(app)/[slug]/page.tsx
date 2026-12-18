@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 
+import { isFullWidth } from '@/blocks/isFullWidth'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { SectionHeading } from '@/components/SectionHeading'
 import { hasContent } from '@/components/StoreText'
 import { RenderHero } from '@/heros/RenderHero'
+import { cn } from '@/utilities/cn'
 import { generateMeta } from '@/utilities/generateMeta'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -30,12 +32,18 @@ export default async function Page({ params }: Args) {
   }
 
   const { hero, layout, title } = page
-  // Without a banner text, the page opens with its title.
-  const showsTitle = hero.type === 'none' || !hasContent(hero.richText)
+  // Without a banner text or an opening photo, the page opens with its title.
+  const hasHero = hero.type !== 'none' && hasContent(hero.richText)
+  const startsWithPhoto = !hasHero && layout[0]?.blockType === 'pageOpening'
 
   return (
-    <article className="pt-8 pb-16 lg:pt-14 lg:pb-28">
-      {showsTitle ? (
+    <article
+      className={cn(
+        !startsWithPhoto && 'pt-8 lg:pt-14',
+        !isFullWidth(layout.at(-1)) && 'pb-16 lg:pb-28',
+      )}
+    >
+      {!hasHero && !startsWithPhoto ? (
         <div className="container">
           <SectionHeading as="h1" className="mb-0 lg:mb-0" title={title} />
         </div>

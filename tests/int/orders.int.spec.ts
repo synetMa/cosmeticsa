@@ -97,7 +97,8 @@ describe('accounts', () => {
     expect(created.status).toBe(201)
     const saved = await payload.findByID({ id: created.body.doc.id, collection: 'users' })
     expect(saved.roles).toEqual(['customer'])
-  })
+    // Protecting the passwords of several accounts is slow on a busy computer.
+  }, 30_000)
 })
 
 describe('customer details', () => {

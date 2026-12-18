@@ -848,6 +848,10 @@ export interface Page {
     media?: (number | null) | Media;
   };
   layout: (
+    | PageOpeningBlock
+    | PhotoTextBlock
+    | OrderStepsBlock
+    | ContactDetailsBlock
     | CallToActionBlock
     | ContentBlock
     | MediaBlock
@@ -917,6 +921,97 @@ export interface Post {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageOpeningBlock".
+ */
+export interface PageOpeningBlock {
+  title: string;
+  /**
+   * Leave an empty line between two paragraphs.
+   */
+  text?: string | null;
+  /**
+   * Wide, dark photo with the subject on the right: the text is white, on the left. Ideal: 2400 × 1030.
+   */
+  image: number | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageOpening';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhotoTextBlock".
+ */
+export interface PhotoTextBlock {
+  title: string;
+  /**
+   * Leave an empty line between two paragraphs.
+   */
+  text?: string | null;
+  signature?: string | null;
+  /**
+   * Portrait photo for "Framed": 1200 × 1500. Square photo for "To the edge": 1500 × 1500.
+   */
+  image: number | Media;
+  imageSide: 'start' | 'end';
+  imageStyle: 'framed' | 'edge';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'photoText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OrderStepsBlock".
+ */
+export interface OrderStepsBlock {
+  title: string;
+  /**
+   * Leave an empty line between two paragraphs.
+   */
+  text?: string | null;
+  slipTitle: string;
+  steps: {
+    title: string;
+    text?: string | null;
+    id?: string | null;
+  }[];
+  totalLabel?: string | null;
+  totalValue?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'orderSteps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactDetailsBlock".
+ */
+export interface ContactDetailsBlock {
+  title: string;
+  /**
+   * Leave an empty line between two paragraphs.
+   */
+  text?: string | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  secondButton?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  details?:
+    | {
+        label: string;
+        value: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactDetails';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1728,6 +1823,10 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        pageOpening?: T | PageOpeningBlockSelect<T>;
+        photoText?: T | PhotoTextBlockSelect<T>;
+        orderSteps?: T | OrderStepsBlockSelect<T>;
+        contactDetails?: T | ContactDetailsBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1749,6 +1848,81 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageOpeningBlock_select".
+ */
+export interface PageOpeningBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  image?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhotoTextBlock_select".
+ */
+export interface PhotoTextBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  signature?: T;
+  image?: T;
+  imageSide?: T;
+  imageStyle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OrderStepsBlock_select".
+ */
+export interface OrderStepsBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  slipTitle?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  totalLabel?: T;
+  totalValue?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactDetailsBlock_select".
+ */
+export interface ContactDetailsBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  secondButton?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  details?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2377,6 +2551,10 @@ export interface Store {
   logo?: (number | null) | Media;
   logoLight?: (number | null) | Media;
   /**
+   * Small square picture shown in the browser tab and next to the site in Google. PNG, 512 × 512, with a simple drawing.
+   */
+  icon?: (number | null) | Media;
+  /**
    * Optional. One sentence under the Add to Cart button, such as your delivery times.
    */
   deliveryNote?: string | null;
@@ -2763,6 +2941,7 @@ export interface StoreSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
   logoLight?: T;
+  icon?: T;
   deliveryNote?: T;
   updatedAt?: T;
   createdAt?: T;

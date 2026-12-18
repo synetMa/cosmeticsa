@@ -20,7 +20,11 @@ export const dynamic = 'force-dynamic'
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree' })
 const prata = Prata({ subsets: ['latin'], variable: '--font-prata', weight: '400' })
 
-export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getStore()).name })
+export const generateMetadata = async (): Promise<Metadata> => {
+  const { name, icon } = await getStore()
+
+  return { icons: icon ? { apple: icon, icon } : undefined, title: name }
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
