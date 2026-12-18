@@ -8,11 +8,18 @@ export const navigationTag = 'navigation'
 export const revalidateNavigation = <T>({
   context,
   doc,
+  operation,
 }: {
   context: PayloadRequest['context']
   doc: T
+  operation?: 'create' | 'update'
 }): T => {
-  if (!context.disableRevalidate) {
+  // No menu lists a new draft. The admin creates one while it renders the "create" screen, where
+  // Next.js refuses any cache refresh.
+  const isNewDraft =
+    operation === 'create' && (doc as { _status?: null | string })?._status === 'draft'
+
+  if (!context.disableRevalidate && !isNewDraft) {
     try {
       revalidateTag(navigationTag, { expire: 0 })
     } catch (error) {
